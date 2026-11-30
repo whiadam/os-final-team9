@@ -93,3 +93,47 @@ add_test(NAME rpc_test COMMAND rpc_test)
 
 add_test(NAME attack_lab
   COMMAND ${CMAKE_SOURCE_DIR}/tests/run_attack_lab.sh ${CMAKE_BINARY_DIR})
+
+# Student B - Step 5
+
+if(NOT TARGET log_server)
+    add_executable(log_server
+        src/logger/log_server.cpp
+    )
+endif()
+
+if(NOT TARGET cache_test)
+    add_executable(cache_test
+        tests/cache_test.cpp
+    )
+    target_link_libraries(cache_test PRIVATE Threads::Threads)
+    target_compile_options(cache_test PRIVATE -UNDEBUG)
+    add_test(NAME cache_test COMMAND cache_test)
+endif()
+
+if(NOT TARGET bot_cache_test)
+    add_executable(bot_cache_test
+        tests/bot_cache_test.cpp
+    )
+    target_link_libraries(bot_cache_test PRIVATE Threads::Threads)
+    target_compile_options(bot_cache_test PRIVATE -UNDEBUG)
+    add_test(NAME bot_cache_test COMMAND bot_cache_test)
+endif()
+
+if(NOT TARGET persistence_test)
+    add_executable(persistence_test
+        tests/persistence_test.cpp
+        src/server/persistence.cpp
+    )
+    target_compile_options(persistence_test PRIVATE -UNDEBUG)
+    add_test(NAME persistence_test COMMAND persistence_test)
+endif()
+
+if(NOT TARGET logger_test)
+    add_executable(logger_test
+        tests/logger_test.cpp
+        src/server/log_client.cpp
+    )
+    target_compile_options(logger_test PRIVATE -UNDEBUG)
+endif()
+
