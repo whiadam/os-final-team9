@@ -197,7 +197,13 @@ uint16_t Server::onJoinGroup(RequestCtx& ctx, Reader& r, Writer& w) {
         }
         if (role == Role::None) g->roles[ctx.username] = Role::Member;
         g->online[ctx.conn->id] = {ctx.username, ctx.conn};  // joining twice is harmless
-        history = g->history.toVector();
+        auto cached = history_cache_.get(gid);
+        if (cached) {
+            history = *cached;
+        } else {
+            history = g->history.toVector();
+            history_cache_.put(gid, history);
+        }
     }
     {
         std::lock_guard<std::mutex> lk(sessions_mu_);
@@ -242,6 +248,7 @@ uint16_t Server::onSendMessage(RequestCtx& ctx, Reader& r, Writer& w) {
         msg.timestamp_ms = nowMs();
         msg.text = text;
         g->history.push(msg);
+        history_cache_.invalidate(gid);
 
         // Copy who to send to, then let go of the lock BEFORE sending.
         for (auto& kv : g->online) {

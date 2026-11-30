@@ -43,6 +43,7 @@
 #include "security/rate_limit.h"
 #include "security/user_store.h"
 #include "server/dedup.h"
+#include "server/history_cache.h"
 
 namespace chat {
 
@@ -248,6 +249,7 @@ private:
     std::map<uint32_t, std::shared_ptr<Group>> groups_;
     uint32_t next_group_id_ = 1;
 
+    HistoryCache<std::vector<ChatMessage>> history_cache_{32, std::chrono::seconds(30)};
     DedupTable dedup_;
     UserStore users_;
     LoginGuard login_guard_;
