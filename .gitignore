@@ -12,6 +12,7 @@ cmake-build-*/
 *.json
 .env
 certs/*.key
+certs/*.crt
 *.pem
 
 # Local runtime data

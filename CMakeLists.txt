@@ -21,20 +21,28 @@ if(SANITIZE)
 endif()
 
 find_package(Threads REQUIRED)
+find_package(OpenSSL REQUIRED)              # TLS
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED libsodium) # Argon2id, HMAC, random bytes
 
 # Shared code used by both the server and the client.
 add_library(common STATIC
   src/common/protocol.cpp
   src/common/net.cpp
+  src/common/crypto.cpp
+  src/common/transport.cpp
 )
-target_include_directories(common PUBLIC src)
-target_link_libraries(common PUBLIC Threads::Threads)
+target_include_directories(common PUBLIC src ${SODIUM_INCLUDE_DIRS})
+target_link_directories(common PUBLIC ${SODIUM_LIBRARY_DIRS})
+target_link_libraries(common PUBLIC Threads::Threads OpenSSL::SSL OpenSSL::Crypto ${SODIUM_LIBRARIES})
 
 # Server code as a library so tests can start a server inside the test.
 add_library(server_lib STATIC
   src/server/server.cpp
   src/server/handlers.cpp
   src/server/dedup.cpp
+  src/security/user_store.cpp
+  src/security/login_guard.cpp
 )
 target_link_libraries(server_lib PUBLIC common)
 
@@ -53,11 +61,35 @@ target_link_libraries(chat_client client_lib)
 add_executable(echo_server src/echo/echo_server.cpp)
 target_link_libraries(echo_server common)
 
+# Attack lab (Step 4g): run it against a live server, see tests/run_attack_lab.sh
+add_executable(attacker tests/attacker.cpp)
+target_link_libraries(attacker common)
+
 enable_testing()
+
+# Throwaway self-signed TLS cert just for the tests.
+set(TEST_CERT_DIR ${CMAKE_BINARY_DIR}/test_certs)
+add_custom_command(
+  OUTPUT ${TEST_CERT_DIR}/server.crt ${TEST_CERT_DIR}/server.key
+  COMMAND ${CMAKE_SOURCE_DIR}/scripts/make_certs.sh ${TEST_CERT_DIR}
+  # A second, unrelated cert: the "man in the middle" in rpc_test.
+  COMMAND ${CMAKE_SOURCE_DIR}/scripts/make_certs.sh ${TEST_CERT_DIR}/other
+  COMMENT "Making test TLS certificates")
+add_custom_target(test_certs ALL DEPENDS ${TEST_CERT_DIR}/server.crt)
+
 add_executable(protocol_test tests/protocol_test.cpp)
 target_link_libraries(protocol_test common)
 add_test(NAME protocol_test COMMAND protocol_test)
 
+add_executable(security_test tests/security_test.cpp)
+target_link_libraries(security_test server_lib)
+add_test(NAME security_test COMMAND security_test)
+
 add_executable(rpc_test tests/rpc_test.cpp)
 target_link_libraries(rpc_test server_lib client_lib)
+target_compile_definitions(rpc_test PRIVATE TEST_CERT_DIR="${TEST_CERT_DIR}")
+add_dependencies(rpc_test test_certs)
 add_test(NAME rpc_test COMMAND rpc_test)
+
+add_test(NAME attack_lab
+  COMMAND ${CMAKE_SOURCE_DIR}/tests/run_attack_lab.sh ${CMAKE_BINARY_DIR})

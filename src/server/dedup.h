@@ -32,6 +32,7 @@ struct CachedReply {
     MsgType type = MsgType::Response;
     uint16_t proc_id = 0;
     std::vector<uint8_t> payload;
+    bool sign = true;  // false only for the Login reply (the client has no key yet)
 };
 
 class DedupTable {

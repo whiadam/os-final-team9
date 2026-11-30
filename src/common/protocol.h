@@ -54,6 +54,7 @@ enum Proc : uint16_t {
     kLeaveGroup = 6,
     kAskBot = 7,
     kSetRole = 8,
+    kLogout = 9,
     // PUSH kinds (server -> client, not requests)
     kPushNewMessage = 100,
 };

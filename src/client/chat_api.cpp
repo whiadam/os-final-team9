@@ -1,5 +1,7 @@
 #include "client/chat_api.h"
 
+#include <algorithm>
+
 namespace chat {
 
 Writer ChatApi::startRequest() {
@@ -16,6 +18,11 @@ uint32_t ChatApi::login(const std::string& username, const std::string& password
     Reader r(reply);
     uint32_t uid = r.getU32();
     token_ = r.getString(kMaxToken);
+    std::string key = r.getString(32);
+    if (key.size() != 32) throw ProtocolError("bad MAC key in login reply");
+    MacKey k;
+    std::copy(key.begin(), key.end(), k.begin());
+    rpc_.setMacKey(k);  // every frame from now on is signed and checked
     username_ = username;
     return uid;
 }
@@ -52,6 +59,19 @@ MessageAck ChatApi::sendMessage(uint32_t group_id, const std::string& text) {
     ack.message_id = r.getU64();
     ack.timestamp_ms = r.getU64();
     return ack;
+}
+
+void ChatApi::setRole(uint32_t group_id, const std::string& username, Role role) {
+    Writer w = startRequest();
+    w.putU32(group_id);
+    w.putString(username);
+    w.putU8(static_cast<uint8_t>(role));
+    rpc_.call(kSetRole, w.bytes());
+}
+
+void ChatApi::logout() {
+    rpc_.call(kLogout, startRequest().bytes());
+    token_.clear();
 }
 
 bool ChatApi::leaveGroup(uint32_t group_id) {

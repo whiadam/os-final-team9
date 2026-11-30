@@ -12,6 +12,7 @@
 
 #include "client/rpc_client.h"
 #include "common/messages.h"
+#include "security/acl.h"
 
 namespace chat {
 
@@ -30,8 +31,11 @@ public:
     std::vector<ChatMessage> joinGroup(uint32_t group_id);
     MessageAck sendMessage(uint32_t group_id, const std::string& text);
     bool leaveGroup(uint32_t group_id);
+    void setRole(uint32_t group_id, const std::string& username, Role role);
+    void logout();
 
     const std::string& username() const { return username_; }
+    const std::string& token() const { return token_; }  // tests use this
 
 private:
     Writer startRequest();  // every request after Login starts with the token

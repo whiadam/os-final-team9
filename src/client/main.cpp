@@ -1,14 +1,20 @@
 // chat_client: the program people type into.
 //
-//   ./chat_client [--host 127.0.0.1] [--port 5555]
+//   ./chat_client [--host 127.0.0.1] [--port 5555] [--ca certs/server.crt] [--plaintext]
+//
+// TLS is on by default and only trusts the certificate in --ca.
 //
 // Commands:
-//   /login <name> [password]   log in
+//   /login <name> [password]   log in (a new name creates the account).
+//                              Leave the password off to type it hidden.
+//   /logout                    end the session (reconnect to log in again)
 //   /list                      list groups
 //   /create <name>             make a group (you join it automatically)
 //   /join <id>                 join a group and see its recent history
 //   /switch <id>               choose which joined group your messages go to
 //   /leave <id>                leave a group
+//   /mute <user>  /unmute <user>  /ban <user>  /kick <user>  /mod <user>
+//                              change someone's role in your current group
 //   /sleep <ms>                pause (handy in scripts)
 //   /quit                      exit
 //   anything else              sends a message to your current group
@@ -16,6 +22,7 @@
 // The main thread reads what you type and calls the stubs. The RpcClient's
 // receiver thread prints incoming messages through the push callback.
 
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -25,7 +32,9 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <termios.h>
 #include <thread>
+#include <unistd.h>
 
 #include "client/chat_api.h"
 
@@ -41,7 +50,9 @@ static void say(const std::string& s) {
 static std::string timeOfDay(uint64_t ms) {
     std::time_t t = static_cast<std::time_t>(ms / 1000);
     char buf[16];
-    std::strftime(buf, sizeof(buf), "%H:%M:%S", std::localtime(&t));
+    std::tm parts;
+    ::localtime_r(&t, &parts);  // thread safe: two threads print times
+    std::strftime(buf, sizeof(buf), "%H:%M:%S", &parts);
     return buf;
 }
 
@@ -49,15 +60,42 @@ static std::string show(const ChatMessage& m) {
     return "[group " + std::to_string(m.group_id) + "] " + m.sender + " (" + timeOfDay(m.timestamp_ms) + "): " + m.text;
 }
 
+// Reads a line with echo turned off, so the password isn't shown on screen.
+static std::string readHidden(const std::string& prompt) {
+    std::cout << prompt << std::flush;
+    termios old{};
+    bool tty = ::tcgetattr(STDIN_FILENO, &old) == 0;
+    if (tty) {
+        termios quiet = old;
+        quiet.c_lflag &= ~ECHO;
+        ::tcsetattr(STDIN_FILENO, TCSANOW, &quiet);
+    }
+    std::string pw;
+    std::getline(std::cin, pw);
+    if (tty) {
+        ::tcsetattr(STDIN_FILENO, TCSANOW, &old);
+        std::cout << std::endl;
+    }
+    return pw;
+}
+
 int main(int argc, char** argv) {
     std::string host = "127.0.0.1";
     int port = 5555;
+    RpcOptions opts;
     for (int i = 1; i < argc; i++) {
         if (!std::strcmp(argv[i], "--host") && i + 1 < argc) host = argv[++i];
         else if (!std::strcmp(argv[i], "--port") && i + 1 < argc) port = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--ca") && i + 1 < argc) opts.ca_file = argv[++i];
+        else if (!std::strcmp(argv[i], "--plaintext")) opts.tls = false;
     }
 
-    RpcClient rpc;
+    // OpenSSL writes with plain write(), so if the server hangs up we'd get
+    // SIGPIPE, which kills the program by default. Ignore it; the write just
+    // fails and we print "connection lost" instead.
+    std::signal(SIGPIPE, SIG_IGN);
+
+    RpcClient rpc(opts);
     rpc.onPush([](const Frame& f) {
         if (f.header.proc_id != kPushNewMessage) return;
         try {
@@ -67,12 +105,14 @@ int main(int argc, char** argv) {
             say("(got a broken push message)");
         }
     });
-    if (!rpc.connect(host, port)) {
-        std::perror("connect");
+    std::string err;
+    if (!rpc.connect(host, port, &err)) {
+        std::cerr << "connect failed: " << err << std::endl;
         return 1;
     }
     ChatApi api(rpc);
-    say("connected to " + host + ":" + std::to_string(port) + ". Type /login <name> to start.");
+    say("connected to " + host + ":" + std::to_string(port) + (opts.tls ? " over TLS" : " WITHOUT TLS") +
+        ". Type /login <name> to start.");
 
     uint32_t current = 0;  // 0 = no group picked
     std::set<uint32_t> joined;
@@ -89,8 +129,13 @@ int main(int argc, char** argv) {
             } else if (cmd == "/login") {
                 std::string name, pass;
                 in >> name >> pass;
+                if (pass.empty()) pass = readHidden("password: ");
                 uint32_t uid = api.login(name, pass);
                 say("logged in as " + name + " (user id " + std::to_string(uid) + ")");
+            } else if (cmd == "/logout") {
+                api.logout();
+                say("logged out. Reconnect to log in again.");
+                break;
             } else if (cmd == "/list") {
                 auto groups = api.listGroups();
                 if (groups.empty()) say("no groups yet. /create one");
@@ -127,6 +172,17 @@ int main(int argc, char** argv) {
                 joined.erase(id);
                 if (current == id) current = 0;
                 say("left group " + std::to_string(id));
+            } else if (cmd == "/mute" || cmd == "/unmute" || cmd == "/ban" || cmd == "/kick" || cmd == "/mod") {
+                std::string who;
+                in >> who;
+                if (current == 0) {
+                    say("pick a group first");
+                    continue;
+                }
+                Role role = cmd == "/mute" ? Role::Muted : cmd == "/ban" ? Role::Banned
+                          : cmd == "/kick" ? Role::None : cmd == "/mod" ? Role::Moderator : Role::Member;
+                api.setRole(current, who, role);
+                say(who + " is now " + roleName(role) + " in group " + std::to_string(current));
             } else if (cmd == "/sleep") {
                 int ms = 0;
                 in >> ms;
