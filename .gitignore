@@ -24,3 +24,9 @@ logs/
 .idea/
 *.swp
 .DS_Store
+/data/
+/logs/
+/build/
+/build-asan/
+/build-tsan/
+/step5_review.txt
