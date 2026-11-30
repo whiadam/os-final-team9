@@ -1,0 +1,25 @@
+# Build output. Never commit compiled stuff.
+build/
+build-*/
+cmake-build-*/
+
+# Secrets. These must NEVER go in git.
+# - *.json covers Google Cloud service account key files
+# - .env holds environment variables like API settings
+# - certs/*.key are the TLS private keys
+# If any of these get pushed, anyone who can see the repo (or its history)
+# can pretend to be our server or spend money on our cloud project.
+*.json
+.env
+certs/*.key
+*.pem
+
+# Local runtime data
+data/
+logs/
+
+# Editor junk
+.vscode/
+.idea/
+*.swp
+.DS_Store
