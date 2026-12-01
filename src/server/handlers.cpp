@@ -199,8 +199,10 @@ uint16_t Server::onJoinGroup(RequestCtx& ctx, Reader& r, Writer& w) {
         g->online[ctx.conn->id] = {ctx.username, ctx.conn};  // joining twice is harmless
         auto cached = history_cache_.get(gid);
         if (cached) {
+            log("CACHE HIT: group=%u", gid);
             history = *cached;
         } else {
+            log("CACHE MISS: group=%u", gid);
             history = g->history.toVector();
             history_cache_.put(gid, history);
         }
@@ -249,6 +251,7 @@ uint16_t Server::onSendMessage(RequestCtx& ctx, Reader& r, Writer& w) {
         msg.text = text;
         g->history.push(msg);
         history_cache_.invalidate(gid);
+        log("CACHE INVALIDATED: group=%u", gid);
 
         // Copy who to send to, then let go of the lock BEFORE sending.
         for (auto& kv : g->online) {

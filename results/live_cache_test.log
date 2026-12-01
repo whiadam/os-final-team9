@@ -1,0 +1,12 @@
+[08:08:36] server listening on port 5566 (TLS), 4 workers
+[08:08:45] conn 1 connected from 127.0.0.1
+[08:08:49] new account cache_owner
+[08:08:49] conn 1 logged in as cache_owner
+[08:08:52] cache_owner created group 1 (cache_demo)
+[08:08:58] CACHE INVALIDATED: group=1
+[08:09:02] CACHE MISS: group=1
+[08:09:05] CACHE HIT: group=1
+[08:09:13] CACHE INVALIDATED: group=1
+[08:09:16] CACHE MISS: group=1
+[08:09:18] CACHE HIT: group=1
+[08:09:41] conn 1 closed (client closed)

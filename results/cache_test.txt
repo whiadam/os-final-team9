@@ -1,0 +1,13 @@
+PASS: Cache miss
+PASS: Cache hit
+PASS: LRU eviction
+PASS: TTL expiration
+PASS: Cache invalidation
+
+=== Cache Statistics ===
+Hits: 2
+Misses: 4
+Evictions: 1
+Cached entries: 1
+
+All cache tests passed!
