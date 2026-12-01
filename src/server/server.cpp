@@ -26,7 +26,7 @@ constexpr size_t kMaxOutbox = 4 * 1024 * 1024;
 Server::Server(ServerOptions opts)
     : opts_(opts),
       handshake_pool_(4),
-      pool_(opts.workers),
+      pool_(opts.workers, 2),
       users_(opts.users_file, opts.fast_hashing),
       login_guard_(opts.login_max_failures, opts.login_lockout_sec, opts.ip_failed_logins_per_min),
       msg_limiter_(opts.msg_burst, opts.msg_rate) {
@@ -97,6 +97,7 @@ void Server::stop() {
     wakeIo();
     if (io_thread_.joinable()) io_thread_.join();  // I/O thread closes the sockets
     pool_.stop();                                   // let running handlers finish
+    pool_.printStats();
     log_event(0, "local", "SHUTDOWN", "Chat server stopping");
 
     // Anything that finished its handshake after the I/O thread stopped.
@@ -302,7 +303,52 @@ void Server::readFrom(const std::shared_ptr<Connection>& conn) {
 
                 // Hand the request to a worker. The I/O thread goes right back
                 // to watching sockets, so one slow handler never blocks others.
-                pool_.submit([this, conn, frame] { handleRequest(conn, frame); });
+                
+                TaskType type = TaskType::List;
+
+                switch (h.proc_id) {
+                    case kLogin: type = TaskType::Login; break;
+                    case kJoinGroup: type = TaskType::Join; break;
+                    case kSendMessage: type = TaskType::Send; break;
+                    case kListGroups: type = TaskType::List; break;
+                    case kAskBot: type = TaskType::AskBot; break;
+                    default: break;
+                }
+
+                uint32_t uid = 0;
+
+                {
+                    std::lock_guard<std::mutex> lk(sessions_mu_);
+                    auto it = sessions_.find(conn->id);
+
+                    if (it != sessions_.end())
+                        uid = it->second.user_id;
+                }
+
+                bool accepted = pool_.submit({
+                    type,
+                    uid,
+                    {},
+                    10,
+                    [this, conn, frame] {
+                        handleRequest(conn, frame);
+                    }
+                });
+
+                if (!accepted) {
+                    Writer w;
+                    w.putU16(kErrBusy);
+                    w.putString("BUSY: request queue full");
+
+                    sendFrame(
+                        conn,
+                        MsgType::Error,
+                        h.request_id,
+                        h.proc_id,
+                        w.bytes()
+                    );
+                }
+
             }
         } catch (const ProtocolError& e) {
             log("SECURITY: conn %llu (%s) sent bad bytes: %s", (unsigned long long)conn->id,

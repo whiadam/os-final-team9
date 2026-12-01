@@ -1,3 +1,4 @@
+#include "server/scheduler.h"
 // The chat server (design doc section 1).
 //
 // Threads:
@@ -221,7 +222,7 @@ private:
     std::thread acceptor_;
     std::thread io_thread_;
     ThreadPool handshake_pool_;
-    ThreadPool pool_;
+    Scheduler pool_;
     std::atomic<int> drops_left_{0};
 
     std::unordered_map<uint16_t, Route> dispatch_;  // proc_id -> route
