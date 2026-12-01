@@ -1,0 +1,14 @@
+PASS: Per-user bot limit
+PASS: Separate worker pools
+PASS: Chat tasks completed
+PASS: Bot tasks completed
+Demoted tasks: 0
+Aged tasks: 0
+
+=== Scheduler Statistics ===
+Completed: 102
+Rejected: 1
+Average wait (ms): 118.845
+Average service (ms): 15.0362
+
+All scheduler tests passed!

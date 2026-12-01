@@ -1,0 +1,14 @@
+PASS: Demoted task limit
+PASS: BUSY backpressure
+PASS: Normal chat remains responsive
+PASS: Demoted tasks completed
+Demoted tasks: 2
+Aged tasks: 0
+
+=== Scheduler Statistics ===
+Completed: 22
+Rejected: 1
+Average wait (ms): 0.0442727
+Average service (ms): 0.952182
+
+All demotion tests passed!

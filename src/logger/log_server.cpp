@@ -1,3 +1,6 @@
+#include <fcntl.h>
+#include <cstdlib>
+#include <cstdlib>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/stat.h>
@@ -15,7 +18,9 @@
 namespace fs = std::filesystem;
 
 const std::string LOG = "logs/server.log";
-const char* SOCKET_PATH = "logs/logger.sock";
+const char* SOCKET_PATH = std::getenv("CHAT_LOG_SOCKET")
+    ? std::getenv("CHAT_LOG_SOCKET")
+    : "logs/logger.sock";
 constexpr size_t MAX_SIZE = 4096;
 
 void createLog() {
@@ -67,6 +72,10 @@ int main() {
 
     sockaddr_un address{};
     address.sun_family = AF_UNIX;
+    if (std::strlen(SOCKET_PATH) >= sizeof(address.sun_path)) {
+        close(server);
+        return 1;
+    }
     std::strcpy(address.sun_path, SOCKET_PATH);
 
     unlink(SOCKET_PATH);
@@ -79,7 +88,8 @@ int main() {
         return 1;
     }
 
-    chmod(SOCKET_PATH, 0600);
+    chmod(SOCKET_PATH,
+        std::getenv("CHAT_LOG_SHARED") ? 0660 : 0600);
     listen(server, 16);
 
     std::cout << "Logging service running\n";
@@ -92,6 +102,18 @@ int main() {
 
         if (client < 0)
             continue;
+
+        struct ucred peer{};
+        socklen_t peer_len = sizeof(peer);
+
+        if (getsockopt(client, SOL_SOCKET, SO_PEERCRED,
+                       &peer, &peer_len) != 0) {
+            close(client);
+            continue;
+        }
+
+        bool administrator =
+            peer.uid == geteuid() || peer.uid == 0;
 
         std::string request;
         char buffer[4096];
@@ -108,7 +130,10 @@ int main() {
         std::string response = "OK";
 
         try {
-            if (request == "CREATE") {
+            if (!administrator &&
+                request.rfind("EVENT ", 0) != 0) {
+                response = "ERROR";
+            } else if (request == "CREATE") {
                 createLog();
 
             } else if (request == "READ") {
@@ -145,8 +170,19 @@ int main() {
                 out << line;
                 out.flush();
 
-                if (!out)
+                if (!out) {
                     response = "ERROR";
+                } else if (std::getenv("CHAT_LOG_FSYNC")) {
+                    int fd = open(LOG.c_str(), O_WRONLY);
+
+                    if (fd < 0) {
+                        response = "ERROR";
+                    } else {
+                        if (fsync(fd) != 0)
+                            response = "ERROR";
+                        close(fd);
+                    }
+                }
 
             } else {
                 response = "ERROR";
