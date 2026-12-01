@@ -19,7 +19,7 @@ if [ "$(id -u)" -eq 0 ]; then
     RUN=(runuser -u nobody --)
 fi
 
-"${RUN[@]}" "$BUILD/chat_server" --port "$PORT" --cert "$WORK/server.crt" --key "$WORK/server.key" \
+${RUN[@]+"${RUN[@]}"} "$BUILD/chat_server" --port "$PORT" --cert "$WORK/server.crt" --key "$WORK/server.key" \
     --users "$WORK/users.db" > "$WORK/server.log" 2>&1 &
 SERVER=$!
 for _ in $(seq 50); do

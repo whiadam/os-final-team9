@@ -9,8 +9,8 @@
 //                     kIoError     connection is broken
 //
 // TLS gotcha: OpenSSL decrypts whole records, so it can be holding decrypted
-// bytes even when the socket itself has nothing new. epoll only knows about
-// the socket. So after epoll says "readable" we keep calling read() until it
+// bytes even when the socket itself has nothing new. poll() only knows about
+// the socket. So after poll() says "readable" we keep calling read() until it
 // says kWouldBlock, which also empties OpenSSL's buffer.
 #pragma once
 

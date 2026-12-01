@@ -19,8 +19,12 @@ certs/*.crt
 data/
 logs/
 
-# Editor junk
-.vscode/
+# Editor junk (the shared VS Code files in .vscode/ ARE committed, see below)
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 *.swp
 .DS_Store

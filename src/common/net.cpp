@@ -10,6 +10,11 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+// Mac has no MSG_NOSIGNAL. Our programs ignore SIGPIPE anyway, so 0 is fine there.
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+
 namespace chat {
 
 int listenTcp(int port) {
@@ -88,6 +93,11 @@ bool sendAll(int fd, const void* buf, size_t n) {
         sent += static_cast<size_t>(r);
     }
     return true;
+}
+
+bool setBlocking(int fd) {
+    int flags = ::fcntl(fd, F_GETFL, 0);
+    return flags >= 0 && ::fcntl(fd, F_SETFL, flags & ~O_NONBLOCK) == 0;
 }
 
 bool setNonBlocking(int fd) {

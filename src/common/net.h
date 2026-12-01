@@ -25,5 +25,6 @@ bool recvExact(int fd, void* buf, size_t n);
 bool sendAll(int fd, const void* buf, size_t n);
 
 bool setNonBlocking(int fd);
+bool setBlocking(int fd);
 
 }  // namespace chat

@@ -3,6 +3,7 @@ project(os_final_team9 CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)  # lets VS Code find headers and flags
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
@@ -21,6 +22,15 @@ if(SANITIZE)
 endif()
 
 find_package(Threads REQUIRED)
+# On a Mac, OpenSSL comes from Homebrew (brew install openssl@3), which CMake
+# doesn't look in by default.
+if(APPLE AND NOT OPENSSL_ROOT_DIR)
+  execute_process(COMMAND brew --prefix openssl@3 OUTPUT_VARIABLE BREW_OPENSSL
+                  OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(BREW_OPENSSL)
+    set(OPENSSL_ROOT_DIR ${BREW_OPENSSL})
+  endif()
+endif()
 find_package(OpenSSL REQUIRED)              # TLS
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SODIUM REQUIRED libsodium) # Argon2id, HMAC, random bytes
