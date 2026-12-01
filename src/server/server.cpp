@@ -1,3 +1,10 @@
+#include <fstream>
+#include <iomanip>
+#include <filesystem>
+#include <limits>
+#include <sstream>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include "server/log_client.h"
 #include "server/server.h"
 
@@ -66,6 +73,11 @@ bool Server::start() {
         if (!tls_ctx_) return false;
     }
 
+    if (!loadLiveHistory()) {
+        start_error_ = "Invalid or unreadable history snapshot";
+        return false;
+    }
+
     listen_fd_ = listenTcp(opts_.port);
     if (listen_fd_ < 0) {
         start_error_ = std::string("can't listen on port ") + std::to_string(opts_.port) + ": " + std::strerror(errno);
@@ -99,6 +111,10 @@ void Server::stop() {
     if (io_thread_.joinable()) io_thread_.join();  // I/O thread closes the sockets
     pool_.stop();                                   // let running handlers finish
     pool_.printStats();
+
+    if (!saveLiveHistory()) {
+        std::fprintf(stderr, "ERROR: History save failed\\n");
+    }
     log_event(0, "local", "SHUTDOWN", "Chat server stopping");
 
     // Anything that finished its handshake after the I/O thread stopped.
@@ -620,6 +636,196 @@ void Server::broadcast(const std::vector<std::shared_ptr<Connection>>& to, const
     Writer w;
     writeChatMessage(w, msg);
     for (auto& c : to) sendFrame(c, MsgType::Push, 0, kPushNewMessage, w.bytes());
+}
+
+
+bool Server::saveLiveHistory() {
+    const std::string path = opts_.users_file + ".history";
+    std::ostringstream out;
+
+    {
+        std::shared_lock<std::shared_mutex> tableLock(groups_mu_);
+
+        out << "LIVE_HISTORY_V2\n";
+        out << next_group_id_ << ' '
+            << next_msg_id_.load() << ' '
+            << groups_.size() << '\n';
+
+        for (const auto& entry : groups_) {
+            const auto& g = entry.second;
+            std::shared_lock<std::shared_mutex> groupLock(g->mu);
+            auto history = g->history.toVector();
+
+            out << g->id << ' '
+                << std::quoted(g->name) << ' '
+                << g->roles.size() << ' '
+                << history.size() << '\n';
+
+            for (const auto& role : g->roles) {
+                out << std::quoted(role.first) << ' '
+                    << static_cast<unsigned>(role.second)
+                    << '\n';
+            }
+
+            for (const auto& m : history) {
+                out << m.id << ' '
+                    << m.timestamp_ms << ' '
+                    << std::quoted(m.sender) << ' '
+                    << std::quoted(m.text) << '\n';
+            }
+        }
+    }
+
+    if (!out.good()) return false;
+
+    std::string temp = path + ".tmp.XXXXXX";
+    int fd = ::mkstemp(temp.data());
+    if (fd < 0) return false;
+
+    std::string data = out.str();
+    size_t written = 0;
+    bool ok = (::fchmod(fd, 0600) == 0);
+
+    while (ok && written < data.size()) {
+        ssize_t n = ::write(
+            fd, data.data() + written,
+            data.size() - written
+        );
+
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) {
+            ok = false;
+            break;
+        }
+        written += static_cast<size_t>(n);
+    }
+
+    if (ok && ::fsync(fd) != 0) ok = false;
+    if (::close(fd) != 0) ok = false;
+
+    if (ok && ::rename(temp.c_str(), path.c_str()) != 0)
+        ok = false;
+
+    if (!ok) {
+        ::unlink(temp.c_str());
+        return false;
+    }
+
+    std::fprintf(stderr, "History saved: %s\n", path.c_str());
+    return true;
+}
+
+bool Server::loadLiveHistory() {
+    const std::string path = opts_.users_file + ".history";
+
+    struct stat info{};
+    if (::lstat(path.c_str(), &info) != 0)
+        return errno == ENOENT;
+
+    if (!S_ISREG(info.st_mode) ||
+        (info.st_mode & 0077) != 0 ||
+        info.st_uid != ::geteuid())
+        return false;
+
+    std::ifstream in(path);
+    if (!in) return false;
+
+    std::string version;
+    uint32_t nextGroup = 0;
+    uint64_t nextMessage = 0;
+    size_t groupCount = 0;
+
+    if (!(in >> version >> nextGroup
+             >> nextMessage >> groupCount))
+        return false;
+
+    if (version != "LIVE_HISTORY_V2" ||
+        nextGroup == 0 || nextMessage == 0 ||
+        groupCount > 10000)
+        return false;
+
+    std::map<uint32_t, std::shared_ptr<Group>> loaded;
+    std::set<uint64_t> messageIds;
+
+    for (size_t i = 0; i < groupCount; ++i) {
+        auto g = std::make_shared<Group>();
+        size_t roleCount = 0;
+        size_t messageCount = 0;
+
+        if (!(in >> g->id >> std::quoted(g->name)
+                 >> roleCount >> messageCount))
+            return false;
+
+        if (g->id == 0 || g->id >= nextGroup ||
+            g->name.empty() ||
+            roleCount > 100000 ||
+            messageCount > kHistorySize)
+            return false;
+
+        for (size_t j = 0; j < roleCount; ++j) {
+            std::string username;
+            unsigned raw = 0;
+
+            if (!(in >> std::quoted(username) >> raw))
+                return false;
+
+            Role role = static_cast<Role>(raw);
+
+            if (raw != static_cast<unsigned>(role))
+                return false;
+
+            switch (role) {
+                case Role::None:
+                case Role::Banned:
+                case Role::Muted:
+                case Role::Member:
+                case Role::Moderator:
+                case Role::Owner:
+                    break;
+                default:
+                    return false;
+            }
+
+            if (username.empty() ||
+                !g->roles.emplace(username, role).second)
+                return false;
+        }
+
+        for (size_t j = 0; j < messageCount; ++j) {
+            ChatMessage m{};
+            m.group_id = g->id;
+
+            if (!(in >> m.id >> m.timestamp_ms
+                     >> std::quoted(m.sender)
+                     >> std::quoted(m.text)))
+                return false;
+
+            if (m.id == 0 || m.id >= nextMessage ||
+                m.text.size() > kMaxText ||
+                !messageIds.insert(m.id).second)
+                return false;
+
+            g->history.push(m);
+        }
+
+        if (!loaded.emplace(g->id, g).second)
+            return false;
+    }
+
+    in >> std::ws;
+    if (!in.eof()) return false;
+
+    {
+        std::unique_lock<std::shared_mutex> lock(groups_mu_);
+        groups_ = std::move(loaded);
+        next_group_id_ = nextGroup;
+        next_msg_id_.store(nextMessage);
+    }
+
+    std::fprintf(stderr,
+        "History restored: %zu groups\n", groupCount);
+
+    return true;
 }
 
 }  // namespace chat

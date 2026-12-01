@@ -199,6 +199,8 @@ private:
     std::shared_ptr<Group> findGroup(uint32_t id);
 
     // Handlers (handlers.cpp)
+    bool saveLiveHistory();
+    bool loadLiveHistory();
     void registerHandlers();
     uint16_t onLogin(RequestCtx&, Reader&, Writer&);
     uint16_t onLogout(RequestCtx&, Reader&, Writer&);

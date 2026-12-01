@@ -30,3 +30,5 @@ logs/
 /build-asan/
 /build-tsan/
 /step5_review.txt
+*.history
+*.history.tmp.*
