@@ -43,6 +43,10 @@ add_library(server_lib STATIC
   src/server/dedup.cpp
   src/security/user_store.cpp
   src/security/login_guard.cpp
+
+    src/server/persistence.cpp
+
+    src/server/log_client.cpp
 )
 target_link_libraries(server_lib PUBLIC common)
 
