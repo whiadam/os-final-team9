@@ -1,0 +1,6 @@
+[07:38:41] server listening on port 5565 (TLS), 4 workers
+[07:38:53] conn 1 connected from 127.0.0.1
+[07:39:03] new account persistence_owner
+[07:39:03] conn 1 logged in as persistence_owner
+[07:39:07] persistence_owner created group 1 (persistence_demo)
+[07:39:30] conn 1 closed (client closed)

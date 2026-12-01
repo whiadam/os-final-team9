@@ -32,3 +32,4 @@ logs/
 /step5_review.txt
 *.history
 *.history.tmp.*
+data/part53/
