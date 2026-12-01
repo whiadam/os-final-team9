@@ -1,3 +1,4 @@
+#include <algorithm>
 #pragma once
 
 #include "task.h"
@@ -29,6 +30,10 @@ private:
 
     static constexpr size_t CHAT_LIMIT = 256;
     static constexpr size_t BOT_LIMIT = 32;
+    static constexpr auto AGING_THRESHOLD =
+        std::chrono::milliseconds(500);
+
+    std::atomic<uint64_t> agedTasks{0};
 
     std::map<uint32_t, size_t> botOutstanding;
 
@@ -61,7 +66,30 @@ private:
                     q1.pop_front();
                 } else {
                     uint32_t id = rotation.front();
-                    rotation.pop_front();
+
+                    auto now = Clock::now();
+                    auto oldest = now;
+                    bool aged = false;
+
+                    for (uint32_t candidate : rotation) {
+                        auto queued =
+                            q0.at(candidate).front().enqueueTime;
+
+                        if (now - queued >= AGING_THRESHOLD &&
+                            queued < oldest) {
+                            oldest = queued;
+                            id = candidate;
+                            aged = true;
+                        }
+                    }
+
+                    if (aged)
+                        ++agedTasks;
+
+                    auto pos = std::find(
+                        rotation.begin(), rotation.end(), id);
+
+                    rotation.erase(pos);
 
                     auto& queue = q0.at(id);
 
@@ -190,6 +218,7 @@ public:
 
     void printStats() const {
         uint64_t n = completed.load();
+        std::cout << "Aged tasks: " << agedTasks.load() << '\n';
 
         std::cout << "\n=== Scheduler Statistics ===\n";
         std::cout << "Completed: " << n << '\n';
