@@ -14,6 +14,7 @@ struct VertexConfig {
 
 struct VertexResult {
     bool success = false;
+    int retries = 0;
     std::string text;
     std::string error;
     long http_status = 0;
@@ -34,6 +35,11 @@ public:
     static VertexConfig fromEnvironment();
 
 private:
+    VertexResult generateOnce(
+        const std::string& prompt,
+        const std::string& access_token
+    ) const;
+
     VertexConfig config_;
 };
 

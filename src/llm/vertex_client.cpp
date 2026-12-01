@@ -1,3 +1,4 @@
+#include "request_policy.h"
 #include "vertex_client.h"
 
 #include <curl/curl.h>
@@ -62,7 +63,55 @@ VertexConfig VertexClient::fromEnvironment() {
     return config;
 }
 
+
 VertexResult VertexClient::generate(
+    const std::string& prompt,
+    const std::string& access_token
+) const {
+    // One shared outbound limiter for all client instances.
+    static TokenBucket outbound(5.0, 2.0);
+
+    auto start = std::chrono::steady_clock::now();
+
+    VertexResult result;
+    constexpr unsigned maxRetries = 3;
+
+    for (unsigned attempt = 0;
+         attempt <= maxRetries;
+         ++attempt) {
+
+        if (!config_.mock && !outbound.allow()) {
+            result = VertexResult{};
+            result.error = "BUSY: outbound API rate limit";
+            result.retries = static_cast<int>(attempt);
+            break;
+        }
+
+        result = generateOnce(prompt, access_token);
+        result.retries = static_cast<int>(attempt);
+
+        if (result.success ||
+            !shouldRetry(result.http_status) ||
+            attempt == maxRetries) {
+            break;
+        }
+
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(
+                retryDelayMs(attempt)
+            )
+        );
+    }
+
+    result.latency_ms =
+        std::chrono::duration<double, std::milli>(
+            std::chrono::steady_clock::now() - start
+        ).count();
+
+    return result;
+}
+
+VertexResult VertexClient::generateOnce(
     const std::string& prompt,
     const std::string& access_token
 ) const {

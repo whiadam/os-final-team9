@@ -201,3 +201,19 @@ target_link_libraries(vertex_client_test PRIVATE
 
 add_test(NAME vertex_client_test
          COMMAND vertex_client_test)
+
+# Student B: Token management and LLM request policies
+target_sources(vertex_client PRIVATE
+    src/llm/token_manager.cpp
+)
+
+add_executable(llm_policy_test
+    tests/llm_policy_test.cpp
+)
+
+target_link_libraries(llm_policy_test PRIVATE
+    vertex_client
+)
+
+add_test(NAME llm_policy_test
+         COMMAND llm_policy_test)
