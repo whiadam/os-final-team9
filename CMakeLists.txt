@@ -141,3 +141,14 @@ if(NOT TARGET logger_test)
     target_compile_options(logger_test PRIVATE -UNDEBUG)
 endif()
 
+
+# Student B - Step 6 Scheduler
+
+add_executable(scheduler_test
+    tests/scheduler_test.cpp
+)
+
+target_link_libraries(scheduler_test PRIVATE Threads::Threads)
+target_compile_options(scheduler_test PRIVATE -UNDEBUG)
+
+add_test(NAME scheduler_test COMMAND scheduler_test)
