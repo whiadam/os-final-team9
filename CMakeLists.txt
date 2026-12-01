@@ -174,3 +174,30 @@ target_link_libraries(demotion_test PRIVATE Threads::Threads)
 target_compile_options(demotion_test PRIVATE -UNDEBUG)
 
 add_test(NAME demotion_test COMMAND demotion_test)
+
+# Student B: Vertex AI client
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(VERTEX_CURL REQUIRED IMPORTED_TARGET libcurl)
+find_package(nlohmann_json REQUIRED)
+find_package(Threads REQUIRED)
+
+add_library(vertex_client STATIC
+    src/llm/vertex_client.cpp
+)
+
+target_link_libraries(vertex_client PUBLIC
+    PkgConfig::VERTEX_CURL
+    nlohmann_json::nlohmann_json
+    Threads::Threads
+)
+
+add_executable(vertex_client_test
+    tests/vertex_client_test.cpp
+)
+
+target_link_libraries(vertex_client_test PRIVATE
+    vertex_client
+)
+
+add_test(NAME vertex_client_test
+         COMMAND vertex_client_test)
