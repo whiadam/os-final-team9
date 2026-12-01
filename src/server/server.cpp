@@ -29,7 +29,8 @@ Server::Server(ServerOptions opts)
       pool_(opts.workers, 2),
       users_(opts.users_file, opts.fast_hashing),
       login_guard_(opts.login_max_failures, opts.login_lockout_sec, opts.ip_failed_logins_per_min),
-      msg_limiter_(opts.msg_burst, opts.msg_rate) {
+      msg_limiter_(opts.msg_burst, opts.msg_rate),
+      scheduler_limiter_(opts.msg_burst, opts.msg_rate) {
     initCrypto();
     drops_left_ = opts_.drop_proc >= 0 ? opts_.drop_count : 0;
     registerHandlers();
@@ -316,13 +317,31 @@ void Server::readFrom(const std::shared_ptr<Connection>& conn) {
                 }
 
                 uint32_t uid = 0;
+                bool demoted = false;
+                std::string scheduling_user;
 
-                {
-                    std::lock_guard<std::mutex> lk(sessions_mu_);
-                    auto it = sessions_.find(conn->id);
+                if (has_key && h.proc_id != kLogin) {
+                    try {
+                        Reader peek(frame.payload);
+                        std::string token = peek.getString(kMaxToken);
 
-                    if (it != sessions_.end())
-                        uid = it->second.user_id;
+                        std::lock_guard<std::mutex> lk(sessions_mu_);
+                        auto it = sessions_.find(conn->id);
+
+                        if (it != sessions_.end() &&
+                            std::chrono::steady_clock::now() <= it->second.expires &&
+                            constantTimeEquals(it->second.token, token)) {
+                            uid = it->second.user_id;
+                            scheduling_user = it->second.username;
+                        }
+                    } catch (const ProtocolError&) {
+                        // Normal dispatcher handles malformed requests.
+                    }
+                }
+
+                if (type == TaskType::Send &&
+                    !scheduling_user.empty()) {
+                    demoted = !scheduler_limiter_.allow(scheduling_user);
                 }
 
                 bool accepted = pool_.submit({
@@ -332,7 +351,8 @@ void Server::readFrom(const std::shared_ptr<Connection>& conn) {
                     10,
                     [this, conn, frame] {
                         handleRequest(conn, frame);
-                    }
+                    },
+                    demoted
                 });
 
                 if (!accepted) {

@@ -255,6 +255,7 @@ private:
     UserStore users_;
     LoginGuard login_guard_;
     KeyedLimiter msg_limiter_;
+    KeyedLimiter scheduler_limiter_;
     std::atomic<uint64_t> next_msg_id_{1};
 };
 
