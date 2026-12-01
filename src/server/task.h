@@ -22,4 +22,5 @@ struct Task {
     unsigned estimatedCost;
 
     std::function<void()> fn;
+    bool demoted = false;
 };

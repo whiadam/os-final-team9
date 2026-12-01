@@ -163,3 +163,14 @@ target_link_libraries(aging_test PRIVATE Threads::Threads)
 target_compile_options(aging_test PRIVATE -UNDEBUG)
 
 add_test(NAME aging_test COMMAND aging_test)
+
+# Student B - Scheduler demotion test
+
+add_executable(demotion_test
+    tests/demotion_test.cpp
+)
+
+target_link_libraries(demotion_test PRIVATE Threads::Threads)
+target_compile_options(demotion_test PRIVATE -UNDEBUG)
+
+add_test(NAME demotion_test COMMAND demotion_test)

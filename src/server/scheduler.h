@@ -39,6 +39,7 @@ private:
 
     std::atomic<uint64_t> completed{0};
     std::atomic<uint64_t> rejected{0};
+    std::atomic<uint64_t> demotedTasks{0};
     std::atomic<uint64_t> waitUs{0};
     std::atomic<uint64_t> serviceUs{0};
 
@@ -170,7 +171,8 @@ public:
         task.enqueueTime = Clock::now();
 
         bool bot = task.type == TaskType::AskBot ||
-                   task.type == TaskType::Summarize;
+                   task.type == TaskType::Summarize ||
+                   task.demoted;
 
         if (bot) {
             auto it = botOutstanding.find(task.userId);
@@ -183,6 +185,8 @@ public:
             }
 
             ++botOutstanding[task.userId];
+            if (task.demoted)
+                ++demotedTasks;
             q1.push_back(std::move(task));
         } else {
             if (chatQueued >= CHAT_LIMIT) {
@@ -218,6 +222,8 @@ public:
 
     void printStats() const {
         uint64_t n = completed.load();
+        std::cout << "Demoted tasks: "
+                  << demotedTasks.load() << '\n';
         std::cout << "Aged tasks: " << agedTasks.load() << '\n';
 
         std::cout << "\n=== Scheduler Statistics ===\n";
