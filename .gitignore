@@ -24,3 +24,6 @@ logs/
 .idea/
 *.swp
 .DS_Store
+
+# Exception: the VS Code dev container config is not a secret
+!.devcontainer/devcontainer.json

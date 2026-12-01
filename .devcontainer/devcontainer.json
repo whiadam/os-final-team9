@@ -1,0 +1,14 @@
+{
+  // Opens this repo inside a Linux container (needed on Mac: the server uses epoll).
+  // VS Code: install the "Dev Containers" extension, then "Reopen in Container".
+  "name": "OS Final Team 9",
+  "image": "mcr.microsoft.com/devcontainers/cpp:1-ubuntu-22.04",
+  // Runs as the normal user "vscode", not root (the server refuses to run as root).
+  "remoteUser": "vscode",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y libssl-dev libsodium-dev pkg-config && cmake -S . -B build && cmake --build build -j && ./scripts/make_certs.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-vscode.cpptools", "ms-vscode.cmake-tools"]
+    }
+  }
+}
