@@ -1,3 +1,4 @@
+#include "server/log_client.h"
 #include "server/server.h"
 
 #include <arpa/inet.h>
@@ -79,6 +80,7 @@ bool Server::start() {
     ::epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, event_fd_, &ev);
 
     running_ = true;
+    log_event(0, "local", "STARTUP", "Chat server started");
     io_thread_ = std::thread([this] { ioLoop(); });
     acceptor_ = std::thread([this] { acceptLoop(); });
     log("server listening on port %d (%s), %zu workers", port_,
@@ -95,6 +97,7 @@ void Server::stop() {
     wakeIo();
     if (io_thread_.joinable()) io_thread_.join();  // I/O thread closes the sockets
     pool_.stop();                                   // let running handlers finish
+    log_event(0, "local", "SHUTDOWN", "Chat server stopping");
 
     // Anything that finished its handshake after the I/O thread stopped.
     std::lock_guard<std::mutex> lk(pending_mu_);
