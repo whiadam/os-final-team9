@@ -529,6 +529,32 @@ void Server::handleRequest(const std::shared_ptr<Connection>& conn, const Frame&
         }
     }
 
+
+    // Student B: Per-request audit logging.
+    const char* audit_action = "UNKNOWN_RPC";
+
+    switch (h.proc_id) {
+        case kLogin: audit_action = "LOGIN"; break;
+        case kLogout: audit_action = "LOGOUT"; break;
+        case kCreateGroup: audit_action = "CREATE_GROUP"; break;
+        case kJoinGroup: audit_action = "JOIN_GROUP"; break;
+        case kLeaveGroup: audit_action = "LEAVE_GROUP"; break;
+        case kSendMessage: audit_action = "SEND_MESSAGE"; break;
+        case kListGroups: audit_action = "LIST_GROUPS"; break;
+        case kSetRole: audit_action = "SET_ROLE"; break;
+        case kAskBot: audit_action = "ASK_BOT"; break;
+        default: break;
+    }
+
+    std::string audit_detail =
+        std::string("status=") +
+        (err == 0 ? "SUCCESS" : "FAILED") +
+        " code=" + std::to_string(err) +
+        " request=" + std::to_string(h.request_id);
+
+    log_event(ctx.user_id, conn->ip,
+              audit_action, audit_detail);
+
     CachedReply reply;
     reply.proc_id = h.proc_id;
     if (err == 0) {
