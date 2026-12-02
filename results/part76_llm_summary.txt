@@ -1,0 +1,17 @@
+=== LLM PERFORMANCE REPORT ===
+Mode: MOCK
+Backend requests: 10
+Successful: 10
+Failed: 0
+Retries: 0
+Cache hits: 0
+Cache misses: 10
+Cache hit rate: 0.00%
+Average latency: 207.659 ms
+P50 latency: 205.110 ms
+P95 latency: 266.090 ms
+P99 latency: 266.090 ms
+Input tokens: 0
+Output tokens: 0
+Mock mode does not measure real API token usage.
+CSV saved to results/llm_performance.csv
