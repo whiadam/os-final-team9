@@ -1,0 +1,83 @@
+Internal ctest changing into directory: /workspaces/os-final-team9/build
+UpdateCTestConfiguration  from :/workspaces/os-final-team9/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspaces/os-final-team9/build/DartConfiguration.tcl
+Test project /workspaces/os-final-team9/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 6
+    Start  6: bot_cache_test
+
+6: Test command: /workspaces/os-final-team9/build/bot_cache_test
+6: Working Directory: /workspaces/os-final-team9/build
+6: Test timeout computed to be: 10000000
+6: PASS: Bot cache miss
+6: PASS: Bot cache hit
+6: PASS: Group isolation
+6: PASS: Prompt normalization
+6: PASS: LRU eviction
+6: 
+6: === Cache Statistics ===
+6: Hits: 2
+6: Misses: 3
+6: Evictions: 2
+6: Cached entries: 256
+6: 
+6: All bot cache tests passed!
+1/3 Test  #6: bot_cache_test ...................   Passed    0.00 sec
+test 11
+    Start 11: vertex_client_test
+
+11: Test command: /workspaces/os-final-team9/build/vertex_client_test
+11: Working Directory: /workspaces/os-final-team9/build
+11: Test timeout computed to be: 10000000
+11: PASS: Mock AI request
+11: PASS: AI response received
+11: PASS: Simulated latency
+11: Response: [MOCK] The AI assistant is working.
+11: Latency: 213.129 ms
+11: PASS: Mock summarization
+11: PASS: Summary response
+11: PASS: Empty prompt rejected
+11: PASS: Oversized prompt rejected
+11: PASS: Unconfigured live request rejected
+11: 
+11: Total failures: 0
+2/3 Test #11: vertex_client_test ...............   Passed    0.42 sec
+test 12
+    Start 12: llm_policy_test
+
+12: Test command: /workspaces/os-final-team9/build/llm_policy_test
+12: Working Directory: /workspaces/os-final-team9/build
+12: Test timeout computed to be: 10000000
+12: PASS: Retry HTTP 429
+12: PASS: Retry HTTP 500
+12: PASS: Retry HTTP 503
+12: PASS: No retry HTTP 400
+12: PASS: No retry HTTP 401
+12: PASS: No retry HTTP 403
+12: PASS: Retry jitter within bounds
+12: PASS: Exponential backoff
+12: PASS: First request accepted
+12: PASS: Second request accepted
+12: PASS: Rate limit enforced
+12: PASS: Token bucket refills
+12: PASS: Token refresh
+12: PASS: Thread-safe token retrieval
+12: PASS: Background token refresh
+12: PASS: Expired token rejected
+12: 
+12: Total failures: 0
+3/3 Test #12: llm_policy_test ..................   Passed    3.26 sec
+
+The following tests passed:
+	bot_cache_test
+	vertex_client_test
+	llm_policy_test
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   3.69 sec
