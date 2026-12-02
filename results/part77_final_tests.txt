@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /workspaces/os-final-team9/build
+Test project /workspaces/os-final-team9/build
+      Start  1: protocol_test
+ 1/12 Test  #1: protocol_test ....................   Passed    0.10 sec
+      Start  2: security_test
+ 2/12 Test  #2: security_test ....................   Passed    1.29 sec
+      Start  3: rpc_test
+ 3/12 Test  #3: rpc_test .........................   Passed    6.42 sec
+      Start  4: attack_lab
+ 4/12 Test  #4: attack_lab .......................   Passed    1.80 sec
+      Start  5: cache_test
+ 5/12 Test  #5: cache_test .......................   Passed    0.20 sec
+      Start  6: bot_cache_test
+ 6/12 Test  #6: bot_cache_test ...................   Passed    0.03 sec
+      Start  7: persistence_test
+ 7/12 Test  #7: persistence_test .................   Passed    0.04 sec
+      Start  8: scheduler_test
+ 8/12 Test  #8: scheduler_test ...................   Passed    0.27 sec
+      Start  9: aging_test
+ 9/12 Test  #9: aging_test .......................   Passed    0.58 sec
+      Start 10: demotion_test
+10/12 Test #10: demotion_test ....................   Passed    0.02 sec
+      Start 11: vertex_client_test
+11/12 Test #11: vertex_client_test ...............   Passed    0.47 sec
+      Start 12: llm_policy_test
+12/12 Test #12: llm_policy_test ..................   Passed    3.29 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =  14.52 sec
