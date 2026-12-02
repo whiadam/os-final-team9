@@ -82,4 +82,21 @@ bool ChatApi::leaveGroup(uint32_t group_id) {
     return r.getU8() == 1;
 }
 
+
+uint64_t ChatApi::askBot(
+    uint32_t group_id,
+    const std::string& prompt) {
+
+    Writer w = startRequest();
+
+    w.putU32(group_id);
+    w.putString(prompt);
+
+    auto reply = rpc_.call(kAskBot, w.bytes());
+
+    Reader r(reply);
+
+    return r.getU64();
+}
+
 }  // namespace chat

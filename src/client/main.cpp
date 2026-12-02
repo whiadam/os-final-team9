@@ -183,6 +183,44 @@ int main(int argc, char** argv) {
                           : cmd == "/kick" ? Role::None : cmd == "/mod" ? Role::Moderator : Role::Member;
                 api.setRole(current, who, role);
                 say(who + " is now " + roleName(role) + " in group " + std::to_string(current));
+            } else if (cmd == "@bot" ||
+                       cmd == "/askbot" ||
+                       cmd == "/summarize") {
+
+                if (current == 0) {
+                    say("pick a group first");
+                    continue;
+                }
+
+                std::string prompt;
+
+                if (cmd == "/summarize") {
+                    prompt = "/summarize";
+                } else {
+                    std::getline(in >> std::ws, prompt);
+
+                    if (prompt.empty()) {
+                        say("Usage: @bot <question>");
+                        continue;
+                    }
+                }
+
+                uint64_t id = api.askBot(current, prompt);
+
+                say("AI request accepted - message ID " +
+                    std::to_string(id));
+
+            } else if (cmd == "/help") {
+
+                say("@bot <question> - Ask the AI");
+                say("/askbot <question> - Ask the AI");
+                say("/summarize - Summarize group history");
+                say("/create <name> - Create group");
+                say("/join <id> - Join group");
+                say("/switch <id> - Switch group");
+                say("/list - List groups");
+                say("/quit - Exit");
+
             } else if (cmd == "/sleep") {
                 int ms = 0;
                 in >> ms;
