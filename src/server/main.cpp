@@ -51,6 +51,24 @@ static bool dropRootIfNeeded(const char* run_as) {
 
 int main(int argc, char** argv) {
     chat::ServerOptions opts;
+    // Student B: Select the LLM operating mode.
+    for (int llm_i = 1; llm_i < argc; ++llm_i) {
+        std::string flag = argv[llm_i];
+
+        if (flag == "--mock-llm" ||
+            flag == "--live-llm") {
+
+            opts.mock_llm = (flag == "--mock-llm");
+
+            for (int j = llm_i; j < argc - 1; ++j)
+                argv[j] = argv[j + 1];
+
+            --argc;
+            argv[argc] = nullptr;
+            --llm_i;
+        }
+    }
+
     opts.tls_cert = "certs/server.crt";
     opts.tls_key = "certs/server.key";
     const char* run_as = nullptr;

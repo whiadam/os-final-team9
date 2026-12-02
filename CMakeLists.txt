@@ -217,3 +217,6 @@ target_link_libraries(llm_policy_test PRIVATE
 
 add_test(NAME llm_policy_test
          COMMAND llm_policy_test)
+
+# Student B: Server LLM integration
+target_link_libraries(server_lib PUBLIC vertex_client)

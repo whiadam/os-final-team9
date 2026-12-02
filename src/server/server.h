@@ -33,6 +33,8 @@
 #include <thread>
 #include <unordered_map>
 
+#include "llm/vertex_client.h"
+#include "llm/token_manager.h"
 #include "common/crypto.h"
 #include "common/messages.h"
 #include "common/protocol.h"
@@ -49,6 +51,7 @@
 namespace chat {
 
 struct ServerOptions {
+    bool mock_llm = true;
     int port = 5555;
     size_t workers = 4;
     bool verbose = true;
@@ -214,6 +217,8 @@ private:
     void log(const char* fmt, ...);
 
     ServerOptions opts_;
+    VertexClient vertex_client_;
+    TokenManager token_manager_;
     std::string start_error_;
     int port_ = 0;
     int listen_fd_ = -1;

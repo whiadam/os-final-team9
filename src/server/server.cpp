@@ -32,6 +32,12 @@ constexpr size_t kMaxOutbox = 4 * 1024 * 1024;
 
 Server::Server(ServerOptions opts)
     : opts_(opts),
+      vertex_client_([&opts]() {
+          auto config = VertexClient::fromEnvironment();
+          config.mock = opts.mock_llm;
+          return config;
+      }()),
+      token_manager_(),
       handshake_pool_(4),
       pool_(opts.workers, 2),
       users_(opts.users_file, opts.fast_hashing),
@@ -92,6 +98,13 @@ bool Server::start() {
     ev.data.fd = event_fd_;
     ::epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, event_fd_, &ev);
 
+    if (!opts_.mock_llm) {
+        token_manager_.start();
+        log("LLM mode: LIVE Vertex AI");
+    } else {
+        log("LLM mode: MOCK (no external API calls)");
+    }
+
     running_ = true;
     log_event(0, "local", "STARTUP", "Chat server started");
     io_thread_ = std::thread([this] { ioLoop(); });
@@ -109,7 +122,8 @@ void Server::stop() {
     handshake_pool_.stop();
     wakeIo();
     if (io_thread_.joinable()) io_thread_.join();  // I/O thread closes the sockets
-    pool_.stop();                                   // let running handlers finish
+    pool_.stop();
+    token_manager_.stop();                                   // let running handlers finish
     pool_.printStats();
 
     if (!saveLiveHistory()) {
