@@ -1,0 +1,15 @@
+=== CACHE PERFORMANCE SUMMARY ===
+
+History Cache
+Hits: 2
+Misses: 4
+Evictions: 1
+Hit rate: 33.33%
+Miss rate: 66.67%
+
+LLM Response Cache
+Hits: 2
+Misses: 3
+Evictions: 2
+Hit rate: 40.00%
+Miss rate: 60.00%

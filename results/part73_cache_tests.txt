@@ -1,0 +1,58 @@
+Internal ctest changing into directory: /workspaces/os-final-team9/build
+UpdateCTestConfiguration  from :/workspaces/os-final-team9/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspaces/os-final-team9/build/DartConfiguration.tcl
+Test project /workspaces/os-final-team9/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 5
+    Start 5: cache_test
+
+5: Test command: /workspaces/os-final-team9/build/cache_test
+5: Working Directory: /workspaces/os-final-team9/build
+5: Test timeout computed to be: 10000000
+5: PASS: Cache miss
+5: PASS: Cache hit
+5: PASS: LRU eviction
+5: PASS: TTL expiration
+5: PASS: Cache invalidation
+5: 
+5: === Cache Statistics ===
+5: Hits: 2
+5: Misses: 4
+5: Evictions: 1
+5: Cached entries: 1
+5: 
+5: All cache tests passed!
+1/2 Test #5: cache_test .......................   Passed    0.15 sec
+test 6
+    Start 6: bot_cache_test
+
+6: Test command: /workspaces/os-final-team9/build/bot_cache_test
+6: Working Directory: /workspaces/os-final-team9/build
+6: Test timeout computed to be: 10000000
+6: PASS: Bot cache miss
+6: PASS: Bot cache hit
+6: PASS: Group isolation
+6: PASS: Prompt normalization
+6: PASS: LRU eviction
+6: 
+6: === Cache Statistics ===
+6: Hits: 2
+6: Misses: 3
+6: Evictions: 2
+6: Cached entries: 256
+6: 
+6: All bot cache tests passed!
+2/2 Test #6: bot_cache_test ...................   Passed    0.01 sec
+
+The following tests passed:
+	cache_test
+	bot_cache_test
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.16 sec
