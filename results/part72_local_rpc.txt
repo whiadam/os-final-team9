@@ -1,0 +1,7 @@
+=== LOCAL RPC BENCHMARK ===
+Total requests: 200
+Successful: 0
+Failed: 200
+Elapsed: 0.0026 seconds
+Throughput: 0.00 RPC/sec
+Results saved to results/local_rpc_latency.csv
