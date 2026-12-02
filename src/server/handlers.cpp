@@ -383,7 +383,7 @@ uint16_t Server::onAskBot(
         ctx.user_id,
         {},
         100,
-        [this, g, gid, messageId, username] {
+        [this, g, gid, messageId, username, prompt] {
 
             {
                 std::shared_lock<std::shared_mutex> lock(g->mu);
@@ -392,15 +392,49 @@ uint16_t Server::onAskBot(
                     return;
             }
 
-            std::this_thread::sleep_for(
-                std::chrono::milliseconds(300));
+            VertexResult result{};
+
+            if (opts_.mock_llm) {
+                result = vertex_client_.generate(prompt);
+            } else {
+                std::string token = token_manager_.getToken();
+
+                if (!token.empty()) {
+                    result = vertex_client_.generate(prompt, token);
+                }
+            }
+
+            std::string answer = result.success
+                ? result.text
+                : "AI assistant temporarily unavailable.";
+
+            if (answer.empty()) {
+                answer = "AI assistant temporarily unavailable.";
+            }
+
+            for (char& c : answer) {
+                unsigned char uc = static_cast<unsigned char>(c);
+                if (uc < 32 || uc == 127)
+                    c = ' ';
+            }
+
+            if (answer.size() > kMaxText)
+                answer.resize(kMaxText);
+
+            log("LLM success=%d latency_ms=%.2f retries=%d http=%ld input_tokens=%d output_tokens=%d",
+                result.success ? 1 : 0,
+                result.latency_ms,
+                result.retries,
+                result.http_status,
+                result.input_tokens,
+                result.output_tokens);
 
             ChatMessage msg;
             msg.id = messageId;
             msg.group_id = gid;
             msg.sender = "@bot";
             msg.timestamp_ms = nowMs();
-            msg.text = "Mock bot: request processed successfully.";
+            msg.text = answer;
 
             std::vector<std::shared_ptr<Connection>> recipients;
 
