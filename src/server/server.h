@@ -47,6 +47,7 @@
 #include "security/user_store.h"
 #include "server/dedup.h"
 #include "server/history_cache.h"
+#include "server/bot_cache.h"
 
 namespace chat {
 
@@ -259,6 +260,7 @@ private:
     uint32_t next_group_id_ = 1;
 
     HistoryCache<std::vector<ChatMessage>> history_cache_{32, std::chrono::seconds(30)};
+    BotCache bot_cache_;
     DedupTable dedup_;
     UserStore users_;
     LoginGuard login_guard_;

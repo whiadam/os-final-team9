@@ -1,3 +1,4 @@
+#include <iostream>
 #include <fstream>
 #include <iomanip>
 #include <filesystem>
@@ -125,6 +126,9 @@ void Server::stop() {
     pool_.stop();
     token_manager_.stop();                                   // let running handlers finish
     pool_.printStats();
+
+    std::cout << "\n=== LLM Response Cache ===\n";
+    bot_cache_.printStats();
 
     if (!saveLiveHistory()) {
         std::fprintf(stderr, "ERROR: History save failed\\n");

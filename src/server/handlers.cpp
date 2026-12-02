@@ -392,42 +392,65 @@ uint16_t Server::onAskBot(
                     return;
             }
 
-            VertexResult result{};
 
-            if (opts_.mock_llm) {
-                result = vertex_client_.generate(prompt);
+            std::string answer;
+            bool cacheable = prompt != "/summarize";
+
+            auto cached = cacheable
+                ? bot_cache_.get(gid, prompt)
+                : std::optional<std::string>{};
+
+            if (cached) {
+                answer = *cached;
+
+                log("LLM CACHE HIT group=%u", gid);
             } else {
-                std::string token = token_manager_.getToken();
+                log("LLM CACHE %s group=%u",
+                    cacheable ? "MISS" : "BYPASS", gid);
 
-                if (!token.empty()) {
-                    result = vertex_client_.generate(prompt, token);
+                VertexResult result{};
+
+                if (opts_.mock_llm) {
+                    result = vertex_client_.generate(prompt);
+                } else {
+                    std::string token =
+                        token_manager_.getToken();
+
+                    if (!token.empty()) {
+                        result = vertex_client_.generate(
+                            prompt, token);
+                    }
                 }
+
+                bool valid = result.success &&
+                             !result.text.empty();
+
+                answer = valid
+                    ? result.text
+                    : "AI assistant temporarily unavailable.";
+
+                for (char& c : answer) {
+                    unsigned char uc =
+                        static_cast<unsigned char>(c);
+
+                    if (uc < 32 || uc == 127)
+                        c = ' ';
+                }
+
+                if (answer.size() > kMaxText)
+                    answer.resize(kMaxText);
+
+                if (valid && cacheable)
+                    bot_cache_.put(gid, prompt, answer);
+
+                log("LLM success=%d latency_ms=%.2f retries=%d http=%ld input_tokens=%d output_tokens=%d",
+                    result.success ? 1 : 0,
+                    result.latency_ms,
+                    result.retries,
+                    result.http_status,
+                    result.input_tokens,
+                    result.output_tokens);
             }
-
-            std::string answer = result.success
-                ? result.text
-                : "AI assistant temporarily unavailable.";
-
-            if (answer.empty()) {
-                answer = "AI assistant temporarily unavailable.";
-            }
-
-            for (char& c : answer) {
-                unsigned char uc = static_cast<unsigned char>(c);
-                if (uc < 32 || uc == 127)
-                    c = ' ';
-            }
-
-            if (answer.size() > kMaxText)
-                answer.resize(kMaxText);
-
-            log("LLM success=%d latency_ms=%.2f retries=%d http=%ld input_tokens=%d output_tokens=%d",
-                result.success ? 1 : 0,
-                result.latency_ms,
-                result.retries,
-                result.http_status,
-                result.input_tokens,
-                result.output_tokens);
 
             ChatMessage msg;
             msg.id = messageId;
