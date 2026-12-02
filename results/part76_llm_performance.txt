@@ -1,0 +1,18 @@
+=== MOCK LLM PERFORMANCE ===
+Total generation attempts: 12
+Successful: 12
+Failed: 0
+Retries: 0
+Input tokens: 0
+Output tokens: 0
+Average latency: 217.947 ms
+Minimum latency: 113.080 ms
+Maximum latency: 272.670 ms
+P50 latency: 210.080 ms
+P95 latency: 272.670 ms
+P99 latency: 272.670 ms
+Cache hits: 0
+Cache misses: 12
+Cache hit rate: 0.00%
+Mode: MOCK
+External API charges: None
