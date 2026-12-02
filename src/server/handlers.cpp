@@ -30,6 +30,7 @@ void Server::registerHandlers() {
     dispatch_[kCreateGroup] = {h(&Server::onCreateGroup), false, 0};
     dispatch_[kJoinGroup] = {h(&Server::onJoinGroup), true, kNeedNotBanned};
     dispatch_[kSendMessage] = {h(&Server::onSendMessage), true, kPermWrite};
+    dispatch_[kAskBot] = {h(&Server::onAskBot), true, kPermRead};
     dispatch_[kLeaveGroup] = {h(&Server::onLeaveGroup), true, kNeedNotBanned};
     dispatch_[kSetRole] = {h(&Server::onSetRole), true, kPermKick};
 }
@@ -342,6 +343,99 @@ uint16_t Server::onSetRole(RequestCtx& ctx, Reader& r, Writer& w) {
     }
     log("%s set %s to %s in group %u", ctx.username.c_str(), target.c_str(), roleName(want), gid);
     w.putU8(1);
+    return 0;
+}
+
+
+uint16_t Server::onAskBot(
+    RequestCtx& ctx, Reader& r, Writer& w) {
+
+    uint32_t gid = r.getU32();
+    std::string prompt = r.getString(kMaxText);
+
+    if (prompt.find_first_not_of(" \t\r\n") ==
+        std::string::npos || r.remaining() != 0) {
+        ctx.error_msg = "Invalid bot prompt";
+        return kErrBadRequest;
+    }
+
+    auto g = findGroup(gid);
+
+    if (!g) {
+        ctx.error_msg = "Group not found";
+        return kErrNotFound;
+    }
+
+    {
+        std::shared_lock<std::shared_mutex> lock(g->mu);
+
+        if (!hasPerms(g->roleOf(ctx.username), kPermRead)) {
+            ctx.error_msg = "READ permission required";
+            return kErrForbidden;
+        }
+    }
+
+    uint64_t messageId = next_msg_id_++;
+    std::string username = ctx.username;
+
+    bool accepted = pool_.submit({
+        TaskType::AskBot,
+        ctx.user_id,
+        {},
+        100,
+        [this, g, gid, messageId, username] {
+
+            {
+                std::shared_lock<std::shared_mutex> lock(g->mu);
+
+                if (!hasPerms(g->roleOf(username), kPermRead))
+                    return;
+            }
+
+            std::this_thread::sleep_for(
+                std::chrono::milliseconds(300));
+
+            ChatMessage msg;
+            msg.id = messageId;
+            msg.group_id = gid;
+            msg.sender = "@bot";
+            msg.timestamp_ms = nowMs();
+            msg.text = "Mock bot: request processed successfully.";
+
+            std::vector<std::shared_ptr<Connection>> recipients;
+
+            {
+                std::unique_lock<std::shared_mutex> lock(g->mu);
+
+                if (!hasPerms(g->roleOf(username), kPermRead))
+                    return;
+
+                g->history.push(msg);
+                history_cache_.invalidate(gid);
+
+                for (const auto& entry : g->online) {
+                    const auto& member = entry.second;
+
+                    if (!hasPerms(
+                        g->roleOf(member.username), kPermRead))
+                        continue;
+
+                    if (auto conn = member.conn.lock())
+                        recipients.push_back(conn);
+                }
+            }
+
+            broadcast(recipients, msg);
+        },
+        false
+    });
+
+    if (!accepted) {
+        ctx.error_msg = "BUSY: bot queue full";
+        return kErrBusy;
+    }
+
+    w.putU64(messageId);
     return 0;
 }
 

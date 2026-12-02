@@ -211,6 +211,7 @@ private:
     uint16_t onCreateGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onJoinGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onSendMessage(RequestCtx&, Reader&, Writer&);
+    uint16_t onAskBot(RequestCtx&, Reader&, Writer&);
     uint16_t onLeaveGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onSetRole(RequestCtx&, Reader&, Writer&);
 

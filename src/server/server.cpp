@@ -342,7 +342,7 @@ void Server::readFrom(const std::shared_ptr<Connection>& conn) {
                     case kJoinGroup: type = TaskType::Join; break;
                     case kSendMessage: type = TaskType::Send; break;
                     case kListGroups: type = TaskType::List; break;
-                    case kAskBot: type = TaskType::AskBot; break;
+                    case kAskBot: type = TaskType::List; break;
                     default: break;
                 }
 
