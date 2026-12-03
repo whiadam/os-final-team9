@@ -4,14 +4,41 @@ Adam (Student A: protocol, RPC, security) and Isaiah (Student B: server core, ca
 
 Design doc: see the link in our shared notes. Section numbers in code comments refer to it.
 
-## Build (Linux or WSL2)
+## Setup
+
+Works on macOS and Linux (or WSL2). Run everything from the repo folder.
+
+**Mac** (`apt` doesn't exist on a Mac, use Homebrew from https://brew.sh):
 
 ```bash
-sudo apt install g++ cmake libssl-dev libsodium-dev    # later: libcurl4-openssl-dev nlohmann-json3-dev
+xcode-select --install                                  # the C++ compiler, once
+brew install cmake pkg-config libsodium openssl@3       # once
+```
+
+**Linux / WSL2:**
+
+```bash
+sudo apt install g++ cmake pkg-config libssl-dev libsodium-dev
+```
+
+**Then on either one:**
+
+```bash
 cmake -S . -B build
 cmake --build build -j
 ./scripts/make_certs.sh          # makes certs/server.crt + certs/server.key (the key never goes in git)
 ```
+
+## VS Code
+
+Open the repo folder in VS Code and install the recommended extensions when it asks (C/C++, CMake Tools, CodeLLDB).
+
+- **Build:** Cmd+Shift+B (Ctrl+Shift+B on Linux)
+- **Tasks** (Cmd+Shift+P, "Tasks: Run Task"): Make certificates, Run all tests, Attack lab, Start server (demo), Start client, Reset accounts
+- **Debug** (F5, Run and Debug panel): Debug server, Debug client, Debug end-to-end tests
+- Or just use the built-in terminal (Ctrl+`) and type the commands below.
+
+There's also a dev container (`.devcontainer/`) if you'd rather run it inside Linux with Docker: install the Dev Containers extension and pick "Reopen in Container".
 
 ## Run the tests
 
@@ -107,7 +134,7 @@ src/security/ user_store       Argon2id password file
               login_guard      brute force lockout
               rate_limit.h     token buckets
               acl.h            roles and permission bits
-src/server/   server.h/.cpp    acceptor, handshake pool, epoll I/O thread, dispatcher
+src/server/   server.h/.cpp    acceptor, handshake pool, poll() I/O thread, dispatcher
               handlers.cpp     one function per RPC
               dedup.h/.cpp     duplicate-request table (at-most-once)
               main.cpp         flags, root check, SIGINT handling
@@ -122,10 +149,10 @@ tests/        protocol_test, security_test, rpc_test, attacker, raw_client.h,
 
 ## Threads (design doc section 1)
 
-- **Acceptor:** blocking `accept()`, per-IP limit, hands the socket to the handshake pool.
+- **Acceptor:** waits with `poll()` (200 ms at a time so shutdown is quick), then `accept()`, per-IP limit, hands the socket to the handshake pool.
 - **Handshake pool (4):** TLS handshake with a 5 s limit, then passes the connection to the I/O thread.
-- **I/O thread:** one epoll loop owns every connected socket. Reads bytes, cuts frames, checks MAC + seq_num, hands requests to the worker pool. The only thread that reads or writes sockets (OpenSSL objects can't be shared between threads).
-- **Worker pool (4):** runs handlers. Replies go into the connection's outbox, then an eventfd wakes the I/O thread to send them.
+- **I/O thread:** one `poll()` loop owns every connected socket (poll works on both Linux and Mac; epoll is Linux only). Reads bytes, cuts frames, checks MAC + seq_num, hands requests to the worker pool. The only thread that reads or writes sockets (OpenSSL objects can't be shared between threads).
+- **Worker pool (4):** runs handlers. Replies go into the connection's outbox, then one byte on a "self pipe" wakes the I/O thread to send them.
 - **Main thread:** waits for Ctrl-C with `sigwait`, then shuts down cleanly.
 - **Client:** main thread runs the stubs. The receiver thread polls without a lock, then reads under `io_mu_`, so sending and receiving never touch OpenSSL at the same time.
 

@@ -1,0 +1,65 @@
+{
+  // Run any of these with Cmd+Shift+P -> "Tasks: Run Task".
+  // Cmd+Shift+B runs "Build" (the default build task).
+  // Every task runs from the repo folder, which the server and client need
+  // (they look for certs/ and data/ there).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Configure",
+      "type": "shell",
+      "command": "cmake -S . -B build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "cmake --build build -j",
+      "dependsOn": "Configure",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Make certificates",
+      "type": "shell",
+      "command": "./scripts/make_certs.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run all tests",
+      "type": "shell",
+      "command": "ctest --output-on-failure",
+      "options": { "cwd": "${workspaceFolder}/build" },
+      "dependsOn": "Build",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Attack lab",
+      "type": "shell",
+      "command": "./tests/run_attack_lab.sh build",
+      "dependsOn": "Build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start server (demo, drops first SendMessage reply)",
+      "type": "shell",
+      "command": "./build/chat_server --drop-proc 5",
+      "presentation": { "panel": "dedicated", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start client",
+      "type": "shell",
+      "command": "./build/chat_client",
+      "presentation": { "panel": "new", "focus": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Reset accounts (deletes data/)",
+      "type": "shell",
+      "command": "rm -rf data",
+      "problemMatcher": []
+    }
+  ]
+}

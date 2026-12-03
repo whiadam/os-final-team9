@@ -18,8 +18,8 @@
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <openssl/ssl.h>
-#include <sys/epoll.h>
-#include <sys/eventfd.h>
+#include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -92,12 +92,18 @@ bool Server::start() {
     }
     port_ = localPort(listen_fd_);
 
-    epoll_fd_ = ::epoll_create1(0);
-    event_fd_ = ::eventfd(0, EFD_NONBLOCK);
-    epoll_event ev{};
-    ev.events = EPOLLIN;
-    ev.data.fd = event_fd_;
-    ::epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, event_fd_, &ev);
+    // A "self pipe": other threads write one byte to wake_w_ to wake the I/O
+    // thread out of poll(). (Linux has eventfd for this, but a pipe works on
+    // Mac too.)
+    int fds[2];
+    if (::pipe(fds) != 0) {
+        start_error_ = "can't make wake pipe";
+        return false;
+    }
+    wake_r_ = fds[0];
+    wake_w_ = fds[1];
+    setNonBlocking(wake_r_);
+    setNonBlocking(wake_w_);
 
     if (!opts_.mock_llm) {
         token_manager_.start();
@@ -118,7 +124,6 @@ bool Server::start() {
 void Server::stop() {
     if (!running_.exchange(false)) return;
     log("shutting down");
-    ::shutdown(listen_fd_, SHUT_RDWR);  // makes the blocked accept() return
     if (acceptor_.joinable()) acceptor_.join();
     handshake_pool_.stop();
     wakeIo();
@@ -140,13 +145,13 @@ void Server::stop() {
     for (auto& c : pending_) ::close(c->fd);
     pending_.clear();
     ::close(listen_fd_);
-    ::close(epoll_fd_);
-    ::close(event_fd_);
+    ::close(wake_r_);
+    ::close(wake_w_);
 }
 
 void Server::wakeIo() {
-    uint64_t one = 1;
-    ssize_t r = ::write(event_fd_, &one, sizeof(one));
+    char one = 1;
+    ssize_t r = ::write(wake_w_, &one, 1);  // if the pipe is full, a wakeup is already pending
     (void)r;
 }
 
@@ -154,6 +159,10 @@ void Server::wakeIo() {
 
 void Server::acceptLoop() {
     while (running_) {
+        // Wait up to 200 ms for a new client, then re-check running_. On Mac,
+        // shutdown() on a listening socket doesn't wake a blocked accept().
+        pollfd lp{listen_fd_, POLLIN, 0};
+        if (::poll(&lp, 1, 200) <= 0) continue;
         sockaddr_in addr{};
         socklen_t len = sizeof(addr);
         int fd = ::accept(listen_fd_, reinterpret_cast<sockaddr*>(&addr), &len);
@@ -186,6 +195,9 @@ void Server::releaseIp(const std::string& ip) {
 }
 
 void Server::handshake(int fd, std::string ip) {
+    // The handshake below is blocking with a time limit. On a Mac, a socket
+    // from accept() can come out non-blocking, so set it back to be sure.
+    setBlocking(fd);
     std::unique_ptr<Transport> t;
     if (tls_ctx_) {
         std::string err;
@@ -217,25 +229,39 @@ void Server::handshake(int fd, std::string ip) {
 // ============================== I/O thread ================================
 
 void Server::ioLoop() {
-    epoll_event events[64];
+    // poll() watches a list of fds and tells us which are ready. Each loop we
+    // rebuild the list: the wake pipe first, then every connection. We ask
+    // for POLLOUT only while that connection has bytes waiting to be sent.
+    std::vector<pollfd> fds;
+    std::vector<std::shared_ptr<Connection>> who;  // who[i] goes with fds[i + 1]
     while (running_) {
-        int n = ::epoll_wait(epoll_fd_, events, 64, 1000);
-        for (int i = 0; i < n; i++) {
-            int fd = events[i].data.fd;
-            if (fd == event_fd_) {
-                uint64_t count;
-                ssize_t r = ::read(event_fd_, &count, sizeof(count));
-                (void)r;
+        fds.clear();
+        who.clear();
+        fds.push_back({wake_r_, POLLIN, 0});
+        for (auto& kv : conns_) {
+            short ev = POLLIN;
+            if (kv.second->want_write) ev |= POLLOUT;
+            fds.push_back({kv.first, ev, 0});
+            who.push_back(kv.second);
+        }
+
+        int n = ::poll(fds.data(), fds.size(), 1000);
+        if (n > 0) {
+            if (fds[0].revents & POLLIN) {
+                char buf[256];
+                while (::read(wake_r_, buf, sizeof(buf)) > 0) {
+                }
                 adoptPending();
                 flushAll();
-                continue;
             }
-            auto it = conns_.find(fd);
-            if (it == conns_.end()) continue;
-            auto conn = it->second;  // keep it alive during this event
-            if (events[i].events & EPOLLIN) readFrom(conn);
-            if (!conn->closed && (events[i].events & EPOLLOUT)) flush(conn);
-            if (!conn->closed && (events[i].events & (EPOLLHUP | EPOLLERR))) closeConn(conn, "hangup");
+            for (size_t i = 1; i < fds.size(); i++) {
+                short re = fds[i].revents;
+                auto& conn = who[i - 1];  // keeps it alive during this event
+                if (!re || conn->closed) continue;
+                if (re & (POLLIN | POLLHUP)) readFrom(conn);
+                if (!conn->closed && (re & POLLOUT)) flush(conn);
+                if (!conn->closed && (re & (POLLERR | POLLNVAL))) closeConn(conn, "socket error");
+            }
         }
         closeIdle();
     }
@@ -252,14 +278,10 @@ void Server::adoptPending() {
     }
     for (auto& conn : fresh) {
         conn->last_active = Connection::Clock::now();
-        conns_[conn->fd] = conn;
-        epoll_event ev{};
-        ev.events = EPOLLIN;
-        ev.data.fd = conn->fd;
-        ::epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, conn->fd, &ev);
+        conns_[conn->fd] = conn;  // the next poll() round watches it
         log("conn %llu connected from %s", (unsigned long long)conn->id, conn->ip.c_str());
         // TLS may already hold application bytes from the handshake's last
-        // packet. epoll won't report those, so read them now.
+        // packet. poll() won't report those, so read them now.
         if (conn->transport->hasBufferedData()) readFrom(conn);
     }
 }
@@ -288,7 +310,7 @@ void Server::readFrom(const std::shared_ptr<Connection>& conn) {
     uint8_t buf[16 * 1024];
     // Read until the transport has nothing more for us. The cap stops one very
     // chatty client from hogging the I/O thread, but we always empty TLS's
-    // internal buffer, because epoll would never wake us up for those bytes.
+    // internal buffer, because poll() would never wake us up for those bytes.
     for (int reads = 0; reads < 16 || conn->transport->hasBufferedData(); reads++) {
         ssize_t n = conn->transport->read(buf, sizeof(buf));
         if (n == kWouldBlock) break;
@@ -421,7 +443,7 @@ void Server::flush(const std::shared_ptr<Connection>& conn) {
         broken = conn->overflow;
         while (!broken && !conn->outbox.empty()) {
             ssize_t n = conn->transport->write(conn->outbox.data(), conn->outbox.size());
-            if (n == kWouldBlock) break;  // socket full, try again when epoll says writable
+            if (n == kWouldBlock) break;  // socket full, try again when poll() says writable
             if (n < 0) {
                 broken = true;
                 break;
@@ -435,14 +457,8 @@ void Server::flush(const std::shared_ptr<Connection>& conn) {
         return;
     }
 
-    // Only ask epoll to tell us "socket is writable" while we have bytes waiting.
-    if (pending != conn->want_write) {
-        conn->want_write = pending;
-        epoll_event ev{};
-        ev.events = EPOLLIN | (pending ? uint32_t(EPOLLOUT) : 0u);
-        ev.data.fd = conn->fd;
-        ::epoll_ctl(epoll_fd_, EPOLL_CTL_MOD, conn->fd, &ev);
-    }
+    // Only ask poll() to tell us "socket is writable" while we have bytes waiting.
+    conn->want_write = pending;
 }
 
 void Server::flushAll() {
@@ -455,7 +471,6 @@ void Server::flushAll() {
 void Server::closeConn(const std::shared_ptr<Connection>& conn, const char* why) {
     if (conn->closed.exchange(true)) return;
     log("conn %llu closed (%s)", (unsigned long long)conn->id, why);
-    ::epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, conn->fd, nullptr);
     conns_.erase(conn->fd);
     conn->transport->shutdown();
     ::close(conn->fd);

@@ -21,7 +21,7 @@ if [ "$(id -u)" -eq 0 ]; then  # the server refuses to run as root
     chown -R nobody "$WORK"
     RUN=(runuser -u nobody --)
 fi
-"${RUN[@]}" "$BUILD/chat_server" --port "$PORT" --cert "$WORK/server.crt" --key "$WORK/server.key" \
+${RUN[@]+"${RUN[@]}"} "$BUILD/chat_server" --port "$PORT" --cert "$WORK/server.crt" --key "$WORK/server.key" \
     --users "$WORK/users.db" > /tmp/bot_server.log 2>&1 &
 SERVER=$!
 sleep 0.5

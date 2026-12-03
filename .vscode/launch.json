@@ -1,0 +1,36 @@
+{
+  // Debugging (F5). Uses the CodeLLDB extension, which works on Mac and Linux.
+  // Pick "Debug server" or "Debug client" in the Run and Debug panel.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug server",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/chat_server",
+      "args": ["--drop-proc", "5"],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated",
+      "preLaunchTask": "Build"
+    },
+    {
+      "name": "Debug client",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/chat_client",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "terminal": "integrated",
+      "preLaunchTask": "Build"
+    },
+    {
+      "name": "Debug end-to-end tests",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/rpc_test",
+      "cwd": "${workspaceFolder}/build",
+      "terminal": "integrated",
+      "preLaunchTask": "Build"
+    }
+  ]
+}

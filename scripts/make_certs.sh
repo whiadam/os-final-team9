@@ -8,7 +8,16 @@
 set -euo pipefail
 DIR=${1:-certs}
 mkdir -p "$DIR"
-openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
+
+# Macs ship LibreSSL as "openssl", which doesn't take all these options.
+# Use Homebrew's real OpenSSL if it's there.
+OPENSSL=openssl
+if command -v brew >/dev/null 2>&1; then
+    BREW_SSL="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"
+    [ -x "$BREW_SSL" ] && OPENSSL="$BREW_SSL"
+fi
+
+"$OPENSSL" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
     -subj "/CN=localhost" \
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" \
     -keyout "$DIR/server.key" -out "$DIR/server.crt" 2>/dev/null

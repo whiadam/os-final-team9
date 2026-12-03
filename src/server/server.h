@@ -6,12 +6,12 @@
 //     hands the new socket to the handshake pool.
 //   - Handshake pool (4 threads): runs the TLS handshake with a 5 s limit, so
 //     a client that connects and then says nothing can't freeze anything.
-//   - I/O thread: one epoll loop that owns EVERY connected socket. It reads
+//   - I/O thread: one poll() loop that owns EVERY connected socket. It reads
 //     bytes, cuts them into frames, checks the MAC and seq_num, and hands
 //     each request to the worker pool. It is the only thread that reads or
 //     writes sockets (OpenSSL objects aren't safe to share between threads).
 //   - Worker pool (4 threads): runs the RPC handlers. Replies go into the
-//     connection's outbox, then an eventfd pokes the I/O thread to send them.
+//     connection's outbox, then a byte on the wake pipe pokes the I/O thread.
 //   - The main thread just waits for Ctrl-C (see main.cpp).
 //
 // Lock order (design doc section 5). Never take an earlier one while holding
@@ -224,8 +224,8 @@ private:
     std::string start_error_;
     int port_ = 0;
     int listen_fd_ = -1;
-    int epoll_fd_ = -1;
-    int event_fd_ = -1;
+    int wake_r_ = -1;  // self pipe: read end (I/O thread polls it)
+    int wake_w_ = -1;  // write end (wakeIo writes one byte)
     SSL_CTX* tls_ctx_ = nullptr;
     std::atomic<bool> running_{false};
     std::thread acceptor_;

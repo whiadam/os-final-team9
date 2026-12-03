@@ -9,6 +9,11 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+// Mac has no MSG_NOSIGNAL. Our programs ignore SIGPIPE anyway, so 0 is fine there.
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+
 #include "common/net.h"
 
 namespace chat {
