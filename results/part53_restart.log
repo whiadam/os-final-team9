@@ -1,0 +1,5 @@
+History restored: 1 groups
+[07:39:55] server listening on port 5565 (TLS), 4 workers
+[07:40:02] conn 1 connected from 127.0.0.1
+[07:40:09] conn 1 logged in as persistence_owner
+[07:42:43] conn 1 closed (client closed)

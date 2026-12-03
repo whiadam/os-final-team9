@@ -1,0 +1,5 @@
+mode,type,completed,avg_wait_ms,avg_service_ms,avg_latency_ms,p95_latency_ms,rejected
+Shared,Chat,160,682.34,10.0941,692.434,1369.86,0
+Shared,Bot,40,658.248,250.081,908.329,1584.32,0
+Separate,Chat,160,0.0173645,10.073,10.0904,10.1005,0
+Separate,Bot,36,1948.93,250.086,2199.02,4147.92,4

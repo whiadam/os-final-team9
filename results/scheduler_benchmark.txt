@@ -1,0 +1,35 @@
+
+=== Shared Queue ===
+Submitted: 200
+Completed: 200
+Rejected: 0
+Total runtime (ms): 2049.868
+Chat completed: 160
+Chat average wait: 682.340 ms
+Chat average service: 10.094 ms
+Chat average latency: 692.434 ms
+Chat p95 latency: 1369.859 ms
+Bot completed: 40
+Bot average wait: 658.248 ms
+Bot average service: 250.081 ms
+Bot average latency: 908.329 ms
+Bot p95 latency: 1584.315 ms
+
+=== Separate Queue ===
+Submitted: 200
+Completed: 196
+Rejected: 4
+Total runtime (ms): 4512.918
+Chat completed: 160
+Chat average wait: 0.017 ms
+Chat average service: 10.073 ms
+Chat average latency: 10.090 ms
+Chat p95 latency: 10.100 ms
+Bot completed: 36
+Bot average wait: 1948.933 ms
+Bot average service: 250.086 ms
+Bot average latency: 2199.019 ms
+Bot p95 latency: 4147.922 ms
+
+Benchmark complete.
+Results saved to results/scheduler_results.csv

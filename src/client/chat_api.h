@@ -30,6 +30,7 @@ public:
     uint32_t createGroup(const std::string& name);
     std::vector<ChatMessage> joinGroup(uint32_t group_id);
     MessageAck sendMessage(uint32_t group_id, const std::string& text);
+    uint64_t askBot(uint32_t group_id, const std::string& prompt);
     bool leaveGroup(uint32_t group_id);
     void setRole(uint32_t group_id, const std::string& username, Role role);
     void logout();

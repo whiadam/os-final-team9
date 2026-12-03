@@ -1,0 +1,18 @@
+PASS: Retry HTTP 429
+PASS: Retry HTTP 500
+PASS: Retry HTTP 503
+PASS: No retry HTTP 400
+PASS: No retry HTTP 401
+PASS: No retry HTTP 403
+PASS: Retry jitter within bounds
+PASS: Exponential backoff
+PASS: First request accepted
+PASS: Second request accepted
+PASS: Rate limit enforced
+PASS: Token bucket refills
+PASS: Token refresh
+PASS: Thread-safe token retrieval
+PASS: Background token refresh
+PASS: Expired token rejected
+
+Total failures: 0

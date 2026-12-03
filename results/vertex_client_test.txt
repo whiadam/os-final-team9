@@ -1,0 +1,12 @@
+PASS: Mock AI request
+PASS: AI response received
+PASS: Simulated latency
+Response: [MOCK] The AI assistant is working.
+Latency: 276.152 ms
+PASS: Mock summarization
+PASS: Summary response
+PASS: Empty prompt rejected
+PASS: Oversized prompt rejected
+PASS: Unconfigured live request rejected
+
+Total failures: 0

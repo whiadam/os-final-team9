@@ -1,0 +1,8 @@
+=== LIVE HISTORY CACHE STATISTICS ===
+Cache capacity: 32 groups
+TTL: 30 seconds
+Hits: 2
+Misses: 2
+Invalidations: 2
+Total lookups: 4
+Hit rate: 50.00%

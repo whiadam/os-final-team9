@@ -1,0 +1,11 @@
+PASS: Aging prioritizes older tasks
+PASS: All queued tasks completed
+Demoted tasks: 0
+Aged tasks: 2
+
+=== Scheduler Statistics ===
+Completed: 4
+Rejected: 0
+Average wait (ms): 275.22
+Average service (ms): 137.541
+All aging tests passed!

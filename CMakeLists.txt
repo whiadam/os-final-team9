@@ -53,6 +53,10 @@ add_library(server_lib STATIC
   src/server/dedup.cpp
   src/security/user_store.cpp
   src/security/login_guard.cpp
+
+    src/server/persistence.cpp
+
+    src/server/log_client.cpp
 )
 target_link_libraries(server_lib PUBLIC common)
 
@@ -103,3 +107,126 @@ add_test(NAME rpc_test COMMAND rpc_test)
 
 add_test(NAME attack_lab
   COMMAND ${CMAKE_SOURCE_DIR}/tests/run_attack_lab.sh ${CMAKE_BINARY_DIR})
+
+# Student B - Step 5
+
+if(NOT TARGET log_server)
+    add_executable(log_server
+        src/logger/log_server.cpp
+    )
+endif()
+
+if(NOT TARGET cache_test)
+    add_executable(cache_test
+        tests/cache_test.cpp
+    )
+    target_link_libraries(cache_test PRIVATE Threads::Threads)
+    target_compile_options(cache_test PRIVATE -UNDEBUG)
+    add_test(NAME cache_test COMMAND cache_test)
+endif()
+
+if(NOT TARGET bot_cache_test)
+    add_executable(bot_cache_test
+        tests/bot_cache_test.cpp
+    )
+    target_link_libraries(bot_cache_test PRIVATE Threads::Threads)
+    target_compile_options(bot_cache_test PRIVATE -UNDEBUG)
+    add_test(NAME bot_cache_test COMMAND bot_cache_test)
+endif()
+
+if(NOT TARGET persistence_test)
+    add_executable(persistence_test
+        tests/persistence_test.cpp
+        src/server/persistence.cpp
+    )
+    target_compile_options(persistence_test PRIVATE -UNDEBUG)
+    add_test(NAME persistence_test COMMAND persistence_test)
+endif()
+
+if(NOT TARGET logger_test)
+    add_executable(logger_test
+        tests/logger_test.cpp
+        src/server/log_client.cpp
+    )
+    target_compile_options(logger_test PRIVATE -UNDEBUG)
+endif()
+
+
+# Student B - Step 6 Scheduler
+
+add_executable(scheduler_test
+    tests/scheduler_test.cpp
+)
+
+target_link_libraries(scheduler_test PRIVATE Threads::Threads)
+target_compile_options(scheduler_test PRIVATE -UNDEBUG)
+
+add_test(NAME scheduler_test COMMAND scheduler_test)
+
+# Student B - Scheduler aging test
+
+add_executable(aging_test
+    tests/aging_test.cpp
+)
+
+target_link_libraries(aging_test PRIVATE Threads::Threads)
+target_compile_options(aging_test PRIVATE -UNDEBUG)
+
+add_test(NAME aging_test COMMAND aging_test)
+
+# Student B - Scheduler demotion test
+
+add_executable(demotion_test
+    tests/demotion_test.cpp
+)
+
+target_link_libraries(demotion_test PRIVATE Threads::Threads)
+target_compile_options(demotion_test PRIVATE -UNDEBUG)
+
+add_test(NAME demotion_test COMMAND demotion_test)
+
+# Student B: Vertex AI client
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(VERTEX_CURL REQUIRED IMPORTED_TARGET libcurl)
+find_package(nlohmann_json REQUIRED)
+find_package(Threads REQUIRED)
+
+add_library(vertex_client STATIC
+    src/llm/vertex_client.cpp
+)
+
+target_link_libraries(vertex_client PUBLIC
+    PkgConfig::VERTEX_CURL
+    nlohmann_json::nlohmann_json
+    Threads::Threads
+)
+
+add_executable(vertex_client_test
+    tests/vertex_client_test.cpp
+)
+
+target_link_libraries(vertex_client_test PRIVATE
+    vertex_client
+)
+
+add_test(NAME vertex_client_test
+         COMMAND vertex_client_test)
+
+# Student B: Token management and LLM request policies
+target_sources(vertex_client PRIVATE
+    src/llm/token_manager.cpp
+)
+
+add_executable(llm_policy_test
+    tests/llm_policy_test.cpp
+)
+
+target_link_libraries(llm_policy_test PRIVATE
+    vertex_client
+)
+
+add_test(NAME llm_policy_test
+         COMMAND llm_policy_test)
+
+# Student B: Server LLM integration
+target_link_libraries(server_lib PUBLIC vertex_client)

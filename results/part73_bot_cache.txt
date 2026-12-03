@@ -1,0 +1,13 @@
+PASS: Bot cache miss
+PASS: Bot cache hit
+PASS: Group isolation
+PASS: Prompt normalization
+PASS: LRU eviction
+
+=== Cache Statistics ===
+Hits: 2
+Misses: 3
+Evictions: 2
+Cached entries: 256
+
+All bot cache tests passed!

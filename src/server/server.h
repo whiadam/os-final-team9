@@ -1,3 +1,4 @@
+#include "server/scheduler.h"
 // The chat server (design doc section 1).
 //
 // Threads:
@@ -32,6 +33,8 @@
 #include <thread>
 #include <unordered_map>
 
+#include "llm/vertex_client.h"
+#include "llm/token_manager.h"
 #include "common/crypto.h"
 #include "common/messages.h"
 #include "common/protocol.h"
@@ -43,10 +46,13 @@
 #include "security/rate_limit.h"
 #include "security/user_store.h"
 #include "server/dedup.h"
+#include "server/history_cache.h"
+#include "server/bot_cache.h"
 
 namespace chat {
 
 struct ServerOptions {
+    bool mock_llm = true;
     int port = 5555;
     size_t workers = 4;
     bool verbose = true;
@@ -197,6 +203,8 @@ private:
     std::shared_ptr<Group> findGroup(uint32_t id);
 
     // Handlers (handlers.cpp)
+    bool saveLiveHistory();
+    bool loadLiveHistory();
     void registerHandlers();
     uint16_t onLogin(RequestCtx&, Reader&, Writer&);
     uint16_t onLogout(RequestCtx&, Reader&, Writer&);
@@ -204,12 +212,15 @@ private:
     uint16_t onCreateGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onJoinGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onSendMessage(RequestCtx&, Reader&, Writer&);
+    uint16_t onAskBot(RequestCtx&, Reader&, Writer&);
     uint16_t onLeaveGroup(RequestCtx&, Reader&, Writer&);
     uint16_t onSetRole(RequestCtx&, Reader&, Writer&);
 
     void log(const char* fmt, ...);
 
     ServerOptions opts_;
+    VertexClient vertex_client_;
+    TokenManager token_manager_;
     std::string start_error_;
     int port_ = 0;
     int listen_fd_ = -1;
@@ -220,7 +231,7 @@ private:
     std::thread acceptor_;
     std::thread io_thread_;
     ThreadPool handshake_pool_;
-    ThreadPool pool_;
+    Scheduler pool_;
     std::atomic<int> drops_left_{0};
 
     std::unordered_map<uint16_t, Route> dispatch_;  // proc_id -> route
@@ -248,10 +259,13 @@ private:
     std::map<uint32_t, std::shared_ptr<Group>> groups_;
     uint32_t next_group_id_ = 1;
 
+    HistoryCache<std::vector<ChatMessage>> history_cache_{32, std::chrono::seconds(30)};
+    BotCache bot_cache_;
     DedupTable dedup_;
     UserStore users_;
     LoginGuard login_guard_;
     KeyedLimiter msg_limiter_;
+    KeyedLimiter scheduler_limiter_;
     std::atomic<uint64_t> next_msg_id_{1};
 };
 

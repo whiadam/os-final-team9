@@ -1,0 +1,7 @@
+2026-12-01 08:11:49 user=0 ip=REDACTED action=LOGIN detail=status=SUCCESS code=0 request=1
+2026-12-01 08:11:52 user=1 ip=REDACTED action=CREATE_GROUP detail=status=SUCCESS code=0 request=2
+2026-12-01 08:11:56 user=1 ip=REDACTED action=JOIN_GROUP detail=status=SUCCESS code=0 request=3
+2026-12-01 08:12:00 user=1 ip=REDACTED action=SEND_MESSAGE detail=status=SUCCESS code=0 request=4
+2026-12-01 08:12:03 user=1 ip=REDACTED action=LIST_GROUPS detail=status=SUCCESS code=0 request=5
+2026-12-01 08:12:06 user=1 ip=REDACTED action=JOIN_GROUP detail=status=FAILED code=5 request=6
+2026-12-01 08:12:09 user=1 ip=REDACTED action=LEAVE_GROUP detail=status=SUCCESS code=0 request=7

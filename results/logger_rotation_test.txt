@@ -1,0 +1,13 @@
+=== LOGGER ROTATION TEST ===
+Total requests: 200
+Successful requests: 200
+Failed requests: 0
+Elapsed seconds: 0.2304
+Events per second: 867.93
+Average request time (ms): 1.1522
+
+=== LOG FILES ===
+server.log 2800 bytes permissions: 0o600
+server.log.1 4025 bytes permissions: 0o600
+server.log.2 4025 bytes permissions: 0o600
+server.log.3 4025 bytes permissions: 0o600

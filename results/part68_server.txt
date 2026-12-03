@@ -1,0 +1,24 @@
+[02:07:14] LLM mode: MOCK (no external API calls)
+[02:07:14] server listening on port 5571 (TLS), 4 workers
+[02:07:23] conn 1 connected from 127.0.0.1
+[02:07:34] new account securitytester
+[02:07:34] conn 1 logged in as securitytester
+[02:07:38] securitytester created group 1 (SecurityTest)
+[02:07:41] LLM CACHE MISS group=1
+[02:07:42] LLM success=1 latency_ms=263.11 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:07:43] LLM CACHE MISS group=1
+[02:07:43] LLM success=1 latency_ms=176.16 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:07:51] LLM CACHE MISS group=1
+[02:07:51] LLM success=1 latency_ms=185.15 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:07:55] LLM CACHE MISS group=1
+[02:07:56] LLM success=1 latency_ms=297.08 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:07:59] LLM CACHE HIT group=1
+[02:08:04] LLM CACHE MISS group=1
+[02:08:04] LLM success=1 latency_ms=291.10 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:08:08] CACHE INVALIDATED: group=1
+[02:08:13] CACHE INVALIDATED: group=1
+[02:08:17] CACHE INVALIDATED: group=1
+[02:08:21] LLM SUMMARY group=1 messages=3 bytes=144
+[02:08:21] LLM CACHE BYPASS group=1
+[02:08:21] LLM success=1 latency_ms=149.09 retries=0 http=0 input_tokens=0 output_tokens=0
+[02:08:25] conn 1 closed (client closed)
