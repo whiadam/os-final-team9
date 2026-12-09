@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 // Attack lab (handout Step 4g, design doc section 4).
 //
 // Runs the six attacks from the handout against a LIVE server and checks that

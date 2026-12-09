@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Isaiah Heard
+
 #include "../src/llm/token_manager.h"
 #include "../src/llm/request_policy.h"
 

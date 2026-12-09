@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Isaiah Heard
+
 #include "persistence.h"
 
 #include <fstream>

@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White, edits by Isaiah Heard
+
 // RPC handlers (design doc section 3). Each one reads its arguments with the
 // Reader, does the work, and writes its result with the Writer. It returns 0
 // on success or an ErrorCode.

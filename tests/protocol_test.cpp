@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 // Parser unit tests (handout Step 2): fragmented, truncated, oversized and
 // malformed input, plus Writer/Reader round trips.
 

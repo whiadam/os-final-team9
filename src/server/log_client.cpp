@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Isaiah Heard
+
 #include "log_client.h"
 
 #include <sys/socket.h>

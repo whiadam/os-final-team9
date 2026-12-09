@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 // Step 9 benchmarks for the chat RPCs (Adam's part).
 //
 // Starts a real server inside this program (same as rpc_test) and runs a

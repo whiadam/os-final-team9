@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 #include "security/login_guard.h"
 
 #include <cmath>

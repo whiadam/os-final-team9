@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White, edits by Isaiah Heard
+
 #include <iostream>
 #include <fstream>
 #include <iomanip>

@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White, edits by Isaiah Heard
+
 // chat_server entry point.
 //
 //   ./chat_server [--port 5555] [--workers 4] [--cert certs/server.crt] [--key certs/server.key]

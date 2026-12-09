@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 #include "client/rpc_client.h"
 
 #include <chrono>

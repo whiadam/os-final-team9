@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White
+
 #include "common/transport.h"
 
 #include <arpa/inet.h>

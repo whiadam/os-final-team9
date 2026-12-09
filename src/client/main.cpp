@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// written by Adam White, edits by Isaiah Heard
+
 // chat_client: the program people type into.
 //
 //   ./chat_client [--host 127.0.0.1] [--port 5555] [--ca certs/server.crt] [--plaintext]
