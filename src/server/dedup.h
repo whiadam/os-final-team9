@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Duplicate-request table (design doc section 3). This gives at-most-once.
 //
 // Problem: the client sends SendMessage, the server posts it, but the reply

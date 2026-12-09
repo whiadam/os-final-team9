@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // A "raw" client for attacks and tests. Unlike RpcClient it lets us build
 // frames by hand: wrong seq_num, missing MAC, flipped bytes, lies in the
 // header, and so on. Single threaded and simple on purpose.

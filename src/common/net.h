@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Small socket helpers shared by the server, client and echo server.
 #pragma once
 

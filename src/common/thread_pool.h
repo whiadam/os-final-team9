@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // A simple fixed-size thread pool.
 //
 // Workers sleep on a condition variable until a job shows up in the queue.

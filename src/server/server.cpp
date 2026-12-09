@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Adam White, edits by Isaiah Heard
+// person responsible: Adam White
 
 #include <iostream>
 #include <fstream>

@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Adam White
+// person responsible: Adam White
 
 #include "security/user_store.h"
 

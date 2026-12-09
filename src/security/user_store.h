@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // User accounts, saved to a file (design doc section 4).
 //
 // We never store passwords. We store an Argon2id hash made by libsodium's

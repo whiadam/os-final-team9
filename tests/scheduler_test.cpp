@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Isaiah Heard
+// person responsible: Isaiah Heard
 
 #include "../src/server/scheduler.h"
 

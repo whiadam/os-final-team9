@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Tiny test helpers so we don't need a test library.
 #pragma once
 

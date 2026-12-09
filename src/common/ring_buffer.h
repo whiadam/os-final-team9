@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Fixed-size circular buffer. Keeps only the newest N items: once it is full,
 // adding a new item overwrites the oldest one. Used for per-group history.
 // Not thread safe by itself. The group's lock protects it.

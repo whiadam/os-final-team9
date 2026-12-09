@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Adam White
+// person responsible: Adam White
 
 // Step 9 benchmarks for the chat RPCs (Adam's part).
 //

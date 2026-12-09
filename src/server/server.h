@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 #include "server/scheduler.h"
 // The chat server (design doc section 1).
 //

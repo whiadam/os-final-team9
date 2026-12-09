@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Adam White
+// person responsible: Adam White
 
 // Unit tests for the security building blocks: password store, login
 // lockout, rate limiter, ACL bitmasks, HMAC and tokens.

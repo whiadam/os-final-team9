@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Adam White
+// person responsible: Adam White
 
 // Step 0: thread-pool echo server. Just proves the build and thread pool work.
 //

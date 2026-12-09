@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Structs that travel inside payloads, plus how to write/read them.
 // Shared by client and server so both sides use the exact same format.
 #pragma once

@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Client side of the RPC layer (design doc section 3).
 //
 // call() is what every stub uses:

@@ -1,5 +1,5 @@
 // code project by isaiah heard and adam white
-// written by Isaiah Heard
+// person responsible: Isaiah Heard
 
 #include "request_policy.h"
 #include "vertex_client.h"

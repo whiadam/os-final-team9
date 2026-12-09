@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Brute force protection for logins (design doc section 4, attack 6).
 //
 // Two rules:

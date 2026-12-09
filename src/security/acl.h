@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Role-based access control (design doc section 4, "ACL design").
 //
 // Each group keeps username -> Role. Each role turns into a bitmask of

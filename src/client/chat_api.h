@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Client stubs (design doc section 3c). These look like normal C++ functions:
 //
 //   auto groups = api.listGroups();

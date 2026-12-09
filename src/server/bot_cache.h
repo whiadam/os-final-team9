@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Isaiah Heard
+
 #pragma once
 
 #include "history_cache.h"

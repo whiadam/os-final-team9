@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Isaiah Heard
+
 #include <algorithm>
 #pragma once
 

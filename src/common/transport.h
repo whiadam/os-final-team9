@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Transport: "a connection we can read and write bytes on", either plain TCP
 // or TLS (design doc section 4). The server and client code above this layer
 // don't care which one they have.

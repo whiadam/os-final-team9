@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Token bucket rate limiting (design doc section 4).
 //
 // Picture a bucket that holds `capacity` tokens and refills at `rate` tokens

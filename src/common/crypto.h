@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Crypto helpers built on libsodium (design doc section 4).
 //
 // - HMAC-SHA256 over every frame after login. The MAC covers the header

@@ -1,3 +1,6 @@
+// code project by isaiah heard and adam white
+// person responsible: Adam White
+
 // Binary Protocol v2 (design doc section 2).
 //
 // Every message on the wire looks like this:
