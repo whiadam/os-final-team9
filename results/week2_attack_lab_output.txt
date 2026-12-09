@@ -1,0 +1,65 @@
+Attack lab against 127.0.0.1:5765 (TLS)
+
+[1] Oversized payload_len
+  PASS  header claiming 4 GB: connection closed right away
+  PASS  server still answers normal logins
+
+[2] Malformed and truncated packets
+  PASS  garbage bytes (bad magic): connection closed
+  PASS  unknown protocol version: connection closed
+  PASS  sent a frame cut off in the middle, then disconnected
+  PASS  lying string length inside the payload: BAD_REQUEST, no crash
+  PASS  server still answers normal logins
+
+[3] Replay and tampering
+  PASS  original signed message accepted
+  PASS  same bytes sent again (replay): rejected for stale seq_num
+  PASS  one bit of the payload changed: rejected for bad MAC
+  PASS  frame with no MAC after login: rejected
+  PASS  group history has the message exactly once (got 1)
+
+[4] Forged and expired tokens
+  PASS  request before logging in: UNAUTHENTICATED
+  PASS  random 64-hex forged token: UNAUTHENTICATED
+  PASS  real token with the last character changed: UNAUTHENTICATED
+  PASS  real token works
+  PASS  old token after logout (expired): UNAUTHENTICATED
+
+[5] Banned user tries to post
+  PASS  victim can post before the ban
+  PASS  member trying to ban the owner: FORBIDDEN
+  PASS  owner bans victim
+  PASS  banned user posts: FORBIDDEN
+  PASS  banned user re-joins: FORBIDDEN
+  PASS  leaving doesn't erase the ban
+
+[6] Login brute force
+  PASS  6 wrong guesses all refused
+  PASS  6th guess: RATE_LIMITED (account locked)
+  PASS  even the RIGHT password is refused while locked
+
+ALL ATTACKS STOPPED: 0 check(s) failed
+
+== server SECURITY log (evidence for the report) ==
+[12:17:35] SECURITY: conn 1 (127.0.0.1) sent bad bytes: payload too big
+[12:17:36] SECURITY: conn 3 (127.0.0.1) sent bad bytes: bad magic
+[12:17:36] SECURITY: conn 4 (127.0.0.1) sent bad bytes: unknown version
+[12:17:36] SECURITY: conn 8 (127.0.0.1) rejected frame (request 3, seq 3): stale seq_num (replay?)
+[12:17:36] SECURITY: conn 8 (127.0.0.1) rejected frame (request 4, seq 4): bad or missing MAC
+[12:17:36] SECURITY: conn 8 (127.0.0.1) rejected frame (request 5, seq 5): bad or missing MAC
+[12:17:36] SECURITY: conn 9 (127.0.0.1) used a bad token
+[12:17:36] SECURITY: conn 10 (127.0.0.1) used a bad token
+[12:17:36] SECURITY: conn 10 (127.0.0.1) used a bad token
+[12:17:36] SECURITY: conn 10 (127.0.0.1) used a bad token
+[12:17:36] SECURITY: atk_victim_1967 denied in group 2 (role member, needs 0x08)
+[12:17:36] SECURITY: atk_victim_1967 denied in group 2 (role banned, needs 0x02)
+[12:17:36] SECURITY: atk_victim_1967 denied in group 2 (role banned, needs 0x80)
+[12:17:36] SECURITY: atk_victim_1967 denied in group 2 (role banned, needs 0x80)
+[12:17:36] SECURITY: atk_victim_1967 denied in group 2 (role banned, needs 0x80)
+[12:17:36] SECURITY: failed login for atk_bf_1967 from 127.0.0.1
+[12:17:36] SECURITY: failed login for atk_bf_1967 from 127.0.0.1
+[12:17:36] SECURITY: failed login for atk_bf_1967 from 127.0.0.1
+[12:17:36] SECURITY: failed login for atk_bf_1967 from 127.0.0.1
+[12:17:36] SECURITY: failed login for atk_bf_1967 from 127.0.0.1
+[12:17:36] SECURITY: login for atk_bf_1967 from 127.0.0.1 blocked (60 s left)
+[12:17:36] SECURITY: login for atk_bf_1967 from 127.0.0.1 blocked (60 s left)
