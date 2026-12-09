@@ -1,0 +1,18 @@
+      Start  6: bot_cache_test
+ 6/12 Test  #6: bot_cache_test ...................   Passed    0.00 sec
+      Start  7: persistence_test
+ 7/12 Test  #7: persistence_test .................   Passed    0.01 sec
+      Start  8: scheduler_test
+ 8/12 Test  #8: scheduler_test ...................   Passed    0.27 sec
+      Start  9: aging_test
+ 9/12 Test  #9: aging_test .......................   Passed    0.55 sec
+      Start 10: demotion_test
+10/12 Test #10: demotion_test ....................   Passed    0.01 sec
+      Start 11: vertex_client_test
+11/12 Test #11: vertex_client_test ...............   Passed    0.27 sec
+      Start 12: llm_policy_test
+12/12 Test #12: llm_policy_test ..................   Passed    3.26 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Total Test time (real) =  16.66 sec

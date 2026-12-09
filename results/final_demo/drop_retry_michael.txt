@@ -1,0 +1,4 @@
+connected to 127.0.0.1:5555 over TLS. Type /login <name> to start.
+logged in as michael (user id 2)
+joined group 1, last 1 messages:
+  [group 1] shawn (11:52:27): this should only show up once

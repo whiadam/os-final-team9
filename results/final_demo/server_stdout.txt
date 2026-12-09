@@ -1,0 +1,40 @@
+[11:52:05] LLM mode: MOCK (no external API calls)
+[11:52:05] server listening on port 5555 (TLS), 4 workers
+[11:52:06] conn 1 connected from 127.0.0.1
+[11:52:06] conn 2 connected from 127.0.0.1
+[11:52:06] new account michael
+[11:52:06] conn 1 logged in as michael
+[11:52:06] new account shawn
+[11:52:06] conn 2 logged in as shawn
+[11:52:06] shawn created group 1 (cs310)
+[11:52:07] CACHE MISS: group=1
+[11:52:07] CACHE INVALIDATED: group=1
+[11:52:08] LLM CACHE MISS group=1
+[11:52:08] LLM success=1 latency_ms=191.34 retries=0 http=0 input_tokens=0 output_tokens=0
+[11:52:09] LLM CACHE HIT group=1
+[11:52:10] CACHE INVALIDATED: group=1
+[11:52:10] conn 1 closed (client closed)
+[11:52:13] LLM SUMMARY group=1 messages=2 bytes=85
+[11:52:13] LLM CACHE BYPASS group=1
+[11:52:13] LLM success=1 latency_ms=262.30 retries=0 http=0 input_tokens=0 output_tokens=0
+[11:52:15] conn 2 closed (client closed)
+
+got signal 2
+[11:52:16] shutting down
+History saved: data/users.db.history
+Demoted tasks: 0
+Aged tasks: 0
+
+=== Scheduler Statistics ===
+Completed: 12
+Rejected: 0
+Average wait (ms): 2.40967
+Average service (ms): 53.5544
+
+=== LLM Response Cache ===
+
+=== Cache Statistics ===
+Hits: 1
+Misses: 1
+Evictions: 0
+Cached entries: 1

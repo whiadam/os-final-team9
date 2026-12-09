@@ -1,0 +1,9 @@
+run,workers,msgs_per_sec,avg_ms,p50_ms,p95_ms,p99_ms
+workers,1,17714,0.903,0.860,1.463,1.866
+workers,2,18025,0.890,0.850,1.402,1.850
+workers,4,17325,0.926,0.882,1.500,1.926
+workers,8,15210,1.052,1.013,1.690,2.179
+no_tls,4,20033,0.800,0.754,1.314,1.703
+mac,encode_no_mac_us,0.040
+mac,encode_with_mac_us,2.035
+mac,verify_us,1.661

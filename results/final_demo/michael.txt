@@ -1,0 +1,7 @@
+connected to 127.0.0.1:5555 over TLS. Type /login <name> to start.
+logged in as michael (user id 1)
+joined group 1, last 0 messages:
+[group 1] shawn (11:52:07): hey did you finish the lab
+[group 1] @bot (11:52:08): [MOCK] The AI assistant is working.
+[group 1] @bot (11:52:09): [MOCK] The AI assistant is working.
+  (sent as message 4)

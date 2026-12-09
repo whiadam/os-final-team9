@@ -1,0 +1,4 @@
+connected to 127.0.0.1:5555 over TLS. Type /login <name> to start.
+logged in as shawn (user id 1)
+created group 1 (cs310), now talking there
+  (sent as message 1 after retry)

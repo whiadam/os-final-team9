@@ -1,0 +1,11 @@
+2026-12-09 11:52:05 user=0 ip=local action=STARTUP detail=Chat server started
+2026-12-09 11:52:06 user=0 ip=127.0.0.1 action=LOGIN detail=status=SUCCESS code=0 request=1
+2026-12-09 11:52:06 user=0 ip=127.0.0.1 action=LOGIN detail=status=SUCCESS code=0 request=1
+2026-12-09 11:52:06 user=2 ip=127.0.0.1 action=CREATE_GROUP detail=status=SUCCESS code=0 request=2
+2026-12-09 11:52:07 user=1 ip=127.0.0.1 action=JOIN_GROUP detail=status=SUCCESS code=0 request=2
+2026-12-09 11:52:07 user=2 ip=127.0.0.1 action=SEND_MESSAGE detail=status=SUCCESS code=0 request=3
+2026-12-09 11:52:08 user=2 ip=127.0.0.1 action=ASK_BOT detail=status=SUCCESS code=0 request=4
+2026-12-09 11:52:09 user=2 ip=127.0.0.1 action=ASK_BOT detail=status=SUCCESS code=0 request=5
+2026-12-09 11:52:10 user=1 ip=127.0.0.1 action=SEND_MESSAGE detail=status=SUCCESS code=0 request=3
+2026-12-09 11:52:13 user=2 ip=127.0.0.1 action=ASK_BOT detail=status=SUCCESS code=0 request=6
+2026-12-09 11:52:16 user=0 ip=local action=SHUTDOWN detail=Chat server stopping

@@ -105,6 +105,12 @@ target_compile_definitions(rpc_test PRIVATE TEST_CERT_DIR="${TEST_CERT_DIR}")
 add_dependencies(rpc_test test_certs)
 add_test(NAME rpc_test COMMAND rpc_test)
 
+# Step 9 benchmark (not a test, run it by hand: ./bench_rpc)
+add_executable(bench_rpc tests/bench_rpc.cpp)
+target_link_libraries(bench_rpc server_lib client_lib)
+target_compile_definitions(bench_rpc PRIVATE TEST_CERT_DIR="${TEST_CERT_DIR}")
+add_dependencies(bench_rpc test_certs)
+
 add_test(NAME attack_lab
   COMMAND ${CMAKE_SOURCE_DIR}/tests/run_attack_lab.sh ${CMAKE_BINARY_DIR})
 
